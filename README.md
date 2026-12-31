@@ -1,21 +1,64 @@
-# Daftar (دفتر)
+# دفتر (Daftar)
 
-A local-first, offline-capable, Notion-style workspace: nested pages, a block editor (TipTap), databases with Table / Board / List views, Persian-first RTL with Jalali dates and Vazirmatn, installable as a PWA. All data stays in IndexedDB; there is no backend.
+یادداشت‌برداری local-first به سبک Notion، فارسی و انگلیسی، برای ویندوز، اندروید و وب. صفحه‌های تو در تو، ویرایشگر بلوکی، دیتابیس (جدول، برد، لیست)، پیوست فایل و تصویر، جستجو، و همگام‌سازی اختیاری با ریپوی خصوصی گیت‌هاب. سرور واسطی وجود ندارد و داده‌ها روی دستگاه خودتان می‌مانند.
 
-![Screenshot: workspace (placeholder)](docs/screenshots/workspace.png)
-![Screenshot: command palette (placeholder)](docs/screenshots/palette.png)
-![Screenshot: board view (placeholder)](docs/screenshots/board.png)
+## دانلود و نصب
 
-## Features
+آخرین نسخه: **<https://github.com/adam1442/Daftar/releases/latest>**
 
-Pages and sub-pages, drag & drop, favourites, trash | rich-text editor with slash menu, callouts, toggles, code, tables, images, mentions | databases (11 property types, filters, sorts, grouping, Table/Board/List) | **search & command palette** | **import/export (JSON, Markdown, CSV, Notion)** | **daily backups + restore** | **templates** | covers, icons, page options, focus mode, print/PDF | fa/en UI, Persian digits, Jalali calendar, light/dark/system, accents.
+برای بررسی سالم بودن دانلود، SHA-256 فایل را با `SHA256SUMS.txt` همان Release مقایسه کنید.
 
-## Sync
+### ویندوز ۱۰ و ۱۱ (۶۴ بیتی)
 
-Optional two-way sync with your own private GitHub repository (Settings > GitHub sync), see
-[docs/SYNC.md](docs/SYNC.md). No git installation is needed.
+1. فایل `Daftar-X.Y.Z-win-x64-portable.zip` را دانلود و در پوشه‌ای که اجازهٔ نوشتن دارید باز کنید (نه `Program Files`).
+2. `Daftar.exe` را اجرا کنید؛ نصب لازم نیست.
+3. اگر SmartScreen هشدار داد: «More info» و سپس «Run anyway» (برنامه امضای تجاری ندارد).
+4. اگر پنجره باز نشد، `Install-WebView2-Runtime.exe` داخل همان پوشه را اجرا کنید.
 
-## Shortcuts
+داده‌ها در پوشهٔ `data` کنار برنامه‌اند (به‌خاطر `portable.flag`). برای انتقال یا پشتیبان‌گیری، کل پوشه را کپی کنید.
+
+در PowerShell: `Get-FileHash .\Daftar-X.Y.Z-win-x64-portable.zip`
+
+### اندروید ۷ به بالا
+
+1. فایل `Daftar-X.Y.Z-android-universal.apk` را روی گوشی دانلود و باز کنید.
+2. اجازهٔ «نصب از این منبع» را بدهید و «نصب» را بزنید. ممکن است Play Protect دربارهٔ برنامهٔ ناشناس هشدار دهد.
+3. برنامه را حذف نکنید تا آپدیت کنید: نسخهٔ جدید روی قبلی نصب می‌شود. **حذف برنامه داده‌های آن را هم پاک می‌کند** (پیش از آن همگام‌سازی یا export کنید).
+
+### به‌روزرسانی
+
+«تنظیمات ← درباره ← بررسی به‌روزرسانی». برنامه روزی یک بار خودش هم بررسی می‌کند. جزئیات: [docs/UPDATES.md](docs/UPDATES.md).
+
+## تنظیم همگام‌سازی
+
+ریپوی یادداشت‌ها **جدا** از این ریپوی کد است و باید خصوصی باشد.
+
+1. در گیت‌هاب یک ریپوی **Private** بسازید (می‌تواند کاملاً خالی باشد).
+2. از Settings ‹ Developer settings ‹ Personal access tokens ‹ **Fine-grained tokens** یک توکن بسازید: «Only select repositories» فقط همان ریپو، و در Repository permissions فقط **Contents: Read and write**.
+3. در برنامه: «تنظیمات ← همگام‌سازی گیت‌هاب»، `owner/name` و توکن را وارد کنید، «تست اتصال» و سپس «اتصال».
+4. روی دستگاه دوم همین کار را تکرار کنید (بهتر است هر دستگاه توکن خودش را داشته باشد).
+
+توکن فقط روی همان دستگاه ذخیره می‌شود. محدودیت‌ها و رفتار تعارض: [docs/SYNC.md](docs/SYNC.md).
+
+## انتشار نسخهٔ جدید (برای نگه‌دارنده)
+
+1. تغییرات را به `master` پوش کنید.
+2. در گیت‌هاب: **Actions ← انتشار ← Run workflow**.
+3. `version`: شمارهٔ تازه به شکل `X.Y.Z` (بزرگ‌تر از قبلی؛ minor و patch حداکثر ۹۹۹).
+4. `changelog`: تغییرات در یک خط، جدا شده با `|`. مثال: `رفع خطای ذخیره | دکمهٔ جدید خروجی`
+5. برای آزمایش بدون انتشار، `dry_run` را تیک بزنید (فایل‌ها در Artifacts همان اجرا می‌مانند).
+
+workflow نسخه را در همهٔ فایل‌ها و `CHANGELOG.md` می‌نویسد، تست‌ها را اجرا می‌کند، ویندوز و اندروید را می‌سازد و فقط اگر هر دو موفق باشند کامیت، تگ `vX.Y.Z` و Release را می‌سازد. بعد از آن `git pull` کنید.
+
+APK با کلید ثابتی امضا می‌شود که در secretهای `ANDROID_KEYSTORE_BASE64`، `ANDROID_KEYSTORE_PASSWORD` و `ANDROID_KEY_ALIAS` است. **از کلید پشتیبان امن داشته باشید و آن را عوض نکنید**، وگرنه آپدیت روی نسخهٔ نصب‌شده نصب نمی‌شود.
+
+چک‌لیست تست دستی: [docs/TEST_CHECKLIST.md](docs/TEST_CHECKLIST.md).
+
+## توسعه
+
+`npm ci` ، `npm run dev` ، `npm run ci` ، `npm run tauri:dev` ، `npm run build` (خروجی تک‌فایلی `dist/index.html`). اندروید: [docs/ANDROID.md](docs/ANDROID.md)، دسکتاپ: [docs/DESKTOP.md](docs/DESKTOP.md).
+
+## Shortcuts / میانبرها
 
 | Action                           | Keys                  |
 | -------------------------------- | --------------------- |
@@ -24,15 +67,6 @@ Optional two-way sync with your own private GitHub repository (Settings > GitHub
 | Shortcuts (searchable)           | Ctrl/Cmd+/ or ?       |
 | Focus mode                       | Ctrl/Cmd+Shift+F      |
 | Editor formatting, blocks, menus | see the in-app dialog |
-
-## Desktop (Phase 7 foundation)
-
-The repository includes a Tauri v2 desktop shell and portable-mode bootstrap. Run `npm run tauri:dev`, `npm run tauri:build`, or `npm run tauri:build:portable`. For portable mode, place an empty `portable.flag` beside the executable; the app selects an adjacent `data/` directory. `.github/workflows/windows-portable.yml` builds a Windows x64 portable ZIP and uploads it as the `Daftar-portable-win-x64` Actions artifact (manual dispatch, pushes to `main`, and version tags). See [docs/DESKTOP.md](docs/DESKTOP.md), [docs/DESKTOP_QA.md](docs/DESKTOP_QA.md), and [ADR-0010](docs/adr/0010-tauri-desktop-shell.md). The complete native integrations (tray, backups, global shortcut, Mica, file associations, and more) are explicitly not yet implemented; this is a foundation, not a shipping-complete desktop app.
-
-## Develop
-
-`npm ci` / `npm run dev` / `npm run ci` / `npm run test:coverage` / `npm run perf:seed` / `npm run test:e2e` (needs `npx playwright install chromium`).
-Build: `npm run build` -> single self-contained `dist/index.html` (ADR-0002); `DAFTAR_MULTI_FILE=1` emits code-split chunks and is what `npm run check:size` measures.
 
 ## Architecture overview
 
@@ -45,19 +79,4 @@ Build: `npm run build` -> single self-contained `dist/index.html` (ADR-0002); `D
 **Add a view type**: extend `ViewType`, add a `new<Type>View` factory in `core/database/defaults.ts`, create `features/database/<type>/`, lazy-load it from `DatabaseView.tsx`, add it to the "+" menu and to `isDatabaseMeta` in `core/io/bundle.ts` (view type allow-list).
 **Add a template**: add an id to `TEMPLATE_IDS`, a builder case and its keys in `core/templates/templates.ts`, and the `tpl.<id>.*` strings in `i18n/en.p5.ts` + `fa.p5.ts` (a unit test checks both catalogues).
 
-## Status
-
-```
-typecheck: pass   lint + logical-CSS gate: pass   PWA build: pass
-unit + component + axe: 38 files, 492 tests pass
-Tauri-hook Vite build: pass (PWA output omitted; native adapter included)
-Rust fmt + locked Cargo metadata: pass
-```
-
-Not yet verified: Rust compilation/tests (Linux environment lacks WebKitGTK development libraries), Windows no-bundle build, portable isolation on Windows, and native desktop QA. The inherited multi-file initial JS measurement was 265.2 KB gzip, over the 250 KB budget. See HANDOFF.md and docs/DESKTOP.md for the exact Phase 7 implementation boundary and remaining tasks.
-
 License: MIT.
-
-## Android
-
-The same codebase builds as an Android app with Tauri v2 Mobile: see [docs/ANDROID.md](docs/ANDROID.md). In-app updates: [docs/UPDATES.md](docs/UPDATES.md).
