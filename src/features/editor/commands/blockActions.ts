@@ -52,6 +52,9 @@ export function runBlock(editor: Editor, id: BlockId): void {
     case 'image':
       chain.pickImage().run();
       return;
+    case 'file':
+      chain.pickAttachment().run();
+      return;
     case 'bookmark':
       chain.insertContent({ type: 'bookmark' }).run();
       return;

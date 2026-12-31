@@ -29,6 +29,12 @@ export function sanitizeFileName(value: unknown, fallback = 'file'): string {
 
 const EXT_MIME: Readonly<Record<string, string>> = {
   pdf: 'application/pdf',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  avif: 'image/avif',
   mp3: 'audio/mpeg',
   m4a: 'audio/mp4',
   wav: 'audio/wav',

@@ -6,6 +6,7 @@ import type { Page } from '@/core/model/types';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
 import { useWorkspaceStore } from '@/store/workspaceStore';
+import { AttachBar } from './components/AttachBar';
 import { WordGoal } from './components/WordGoal';
 import { registerLiveEditor } from './liveEditors';
 import { useFeature } from '@/store/featuresStore';
@@ -183,6 +184,7 @@ export default function Editor({ page, labelledBy, controlRef }: EditorProps) {
       />
       <TableToolbar editor={editor} />
       <TailClickTarget editor={editor} />
+      {!archived && !locked ? <AttachBar editor={editor} pageId={pageId} /> : null}
       {goalOn ? <WordGoal editor={editor} goal={goal} /> : null}
     </div>
   );

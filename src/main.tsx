@@ -20,6 +20,15 @@ import '@/styles/print.css';
 // Resolve the glass tier before first render so the first frame already has the right material.
 initGlass();
 
+// A file dropped outside the editor must not navigate the window away (an HTML file would run).
+for (const type of ['dragover', 'drop'] as const) {
+  window.addEventListener(type, (event) => {
+    if (event.defaultPrevented || !event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    if (type === 'dragover') event.dataTransfer.dropEffect = 'none';
+  });
+}
+
 const container = document.getElementById('root');
 if (!container) throw new Error('Missing #root element');
 

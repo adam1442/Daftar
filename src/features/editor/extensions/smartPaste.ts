@@ -2,7 +2,7 @@ import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { isSingleUrl, looksLikeMarkdown, markdownToBlocks } from '@/core/editor/markdown';
 import { normalizeUrl } from '@/core/editor/url';
-import { insertImageFiles } from './image';
+import { insertFiles } from '../insertFiles';
 
 const SEMANTIC_HTML = /<(h[1-6]|ul|ol|li|table|blockquote|pre|img|p|div)[\s>]/i;
 
@@ -27,7 +27,7 @@ export interface SmartPasteOptions {
 
 /**
  * Paste pipeline, in order:
- *  1. image files → image blocks (stored as assets)
+ *  1. files → image blocks or attachment cards (stored as assets)
  *  2. a single URL over selected text → link on that text; a URL with no selection → linked text
  *  3. plain text (or HTML with no structure) that looks like Markdown → real blocks
  *  4. everything else: ProseMirror's own HTML → blocks parsing (after `cleanPastedHtml`)
@@ -53,10 +53,10 @@ export const SmartPaste = Extension.create<SmartPasteOptions>({
             const data = event.clipboardData;
             if (!data) return false;
 
-            const files = [...data.files].filter((f) => f.type.startsWith('image/'));
+            const files = [...data.files];
             if (files.length > 0) {
               event.preventDefault();
-              void insertImageFiles(editor, files, getPageId());
+              void insertFiles(editor, files, getPageId());
               return true;
             }
 
@@ -93,13 +93,11 @@ export const SmartPaste = Extension.create<SmartPasteOptions>({
 
           handleDrop: (view, event, _slice, moved) => {
             if (moved) return false;
-            const files = [...(event.dataTransfer?.files ?? [])].filter((f) =>
-              f.type.startsWith('image/'),
-            );
+            const files = [...(event.dataTransfer?.files ?? [])];
             if (files.length === 0) return false;
             event.preventDefault();
             const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
-            void insertImageFiles(editor, files, getPageId(), at?.pos);
+            void insertFiles(editor, files, getPageId(), at?.pos);
             return true;
           },
         },

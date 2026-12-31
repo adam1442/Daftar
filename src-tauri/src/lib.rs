@@ -128,6 +128,8 @@ pub fn run() {
             app.manage(RuntimeState { portable, data_dir, warning });
             let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("Daftar")
+                // Tauri's native handler would swallow HTML5 file drops into the editor on Windows.
+                .disable_drag_drop_handler()
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(900.0, 560.0)
                 .decorations(false)
