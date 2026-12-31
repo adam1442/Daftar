@@ -179,3 +179,28 @@
     color: MarkText;
   }
 }
+
+@media (max-width: 600px) {
+  .content.content {
+    inset: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+    border-radius: 0;
+    padding-block: var(--safe-top) max(var(--safe-bottom), var(--kb-inset));
+    display: flex;
+    flex-direction: column;
+  }
+
+  .content .root {
+    min-block-size: 0;
+    block-size: 100%;
+  }
+
+  .content [role='listbox'] {
+    flex: 1;
+    min-block-size: 0;
+    max-block-size: none;
+    overflow-y: auto;
+  }
+}

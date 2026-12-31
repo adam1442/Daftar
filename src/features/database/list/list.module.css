@@ -336,3 +336,14 @@
   stroke: var(--border-default);
   stroke-width: 1;
 }
+
+@media (pointer: coarse) {
+  .handle,
+  .menuButton {
+    opacity: 1;
+  }
+
+  .row {
+    min-block-size: 48px;
+  }
+}

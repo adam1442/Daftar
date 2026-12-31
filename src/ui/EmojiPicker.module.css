@@ -83,3 +83,10 @@
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
+
+@media (pointer: coarse) {
+  .cell {
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+}

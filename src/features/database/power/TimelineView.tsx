@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { isTouch } from '@/ui/useTouch';
 import { weekStartFor } from '@/core/database/board';
 import {
   ZOOM_PX_PER_DAY,
@@ -25,9 +26,9 @@ import styles from '../database.module.css';
 import power from './power.module.css';
 import type { PowerViewProps } from './CalendarView';
 
-const ROW_H = 34;
+const ROW_H = isTouch() ? 46 : 34;
 const HEAD_H = 44;
-const LABEL_W = 200;
+const LABEL_W = typeof window !== 'undefined' && window.innerWidth < 600 ? 112 : 200;
 const ZOOMS: readonly TimelineZoom[] = ['day', 'week', 'month', 'quarter'];
 const OVERSCAN_ROWS = 6;
 

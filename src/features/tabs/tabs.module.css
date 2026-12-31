@@ -211,3 +211,15 @@
   margin: 0;
   color: var(--text-muted);
 }
+
+@media (pointer: coarse) {
+  .close {
+    opacity: 1;
+  }
+
+  .tabWrap {
+    touch-action: manipulation;
+    flex: 0 0 auto;
+    max-inline-size: 70vw;
+  }
+}

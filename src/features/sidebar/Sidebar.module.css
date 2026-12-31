@@ -256,3 +256,19 @@
   flex: 1;
   min-inline-size: 0;
 }
+
+@media (max-width: 768px) {
+  .inner {
+    inline-size: 100%;
+  }
+
+  .resizer {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .headerActions {
+    gap: 0;
+  }
+}

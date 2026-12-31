@@ -1,6 +1,6 @@
 .viewport {
   position: fixed;
-  inset-block-end: var(--space-4);
+  inset-block-end: calc(var(--space-4) + max(env(safe-area-inset-bottom, 0px), var(--kb-inset, 0px)));
   inset-inline-end: var(--space-4);
   z-index: var(--z-toast);
   display: flex;

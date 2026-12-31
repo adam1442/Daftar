@@ -1,0 +1,260 @@
+/*
+ * Phone and tablet layer. Two independent axes:
+ *   (pointer: coarse)  finger-sized targets, nothing hidden behind hover
+ *   (max-width: …)     layout for narrow screens
+ * Desktop with a mouse matches neither and is unaffected.
+ */
+:root {
+  --kb-inset: 0px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --mobilebar-h: 52px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  overscroll-behavior: none;
+}
+
+@media (pointer: coarse) {
+  :root,
+  :root[data-density] {
+    --row-h: 44px;
+    --control-h: 44px;
+    --control-h-sm: 44px;
+  }
+
+  /* Zero specificity: components with a fixed geometry opt out in their own stylesheet. */
+  :where(button, select, summary, [role='tab'], [role='menuitem'], [role='option']) {
+    min-block-size: 44px;
+  }
+
+  :where(button) {
+    min-inline-size: 44px;
+  }
+
+  :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'])) {
+    min-block-size: 44px;
+  }
+
+  :where(input[type='checkbox'], input[type='radio']) {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+
+  /* Long press is for dragging, not for selecting chrome text or opening the callout. */
+  button,
+  [role='treeitem'],
+  [role='tab'],
+  [role='menu'] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  [data-radix-popper-content-wrapper]:has([role='tooltip']) {
+    display: none;
+  }
+
+  /* Hover-only affordances are always shown to fingers. */
+  .dc-code .dc-code-bar,
+  .dc-image-frame .dc-alt-edit,
+  .dc-image-frame .dc-image-expand,
+  .dc-figure .dc-caption-input {
+    opacity: 1;
+  }
+
+  .dc-image-frame .dc-resize {
+    display: none;
+  }
+
+  /* Replaced by the block button of the mobile toolbar (the menu still anchors here). */
+  .dc-handle {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dc-popup-option {
+    min-block-size: 48px;
+  }
+
+  /* 16px stops the WebView from zooming into focused fields. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* ---- Editor toolbar docked above the keyboard ---- */
+.dc-mobilebar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: var(--kb-inset);
+  z-index: var(--z-popover);
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 4px max(4px, var(--safe-left)) 4px max(4px, var(--safe-right));
+  padding-block-end: max(4px, calc(var(--safe-bottom) - var(--kb-inset)));
+  scrollbar-width: none;
+  border-radius: 0;
+}
+
+/* `.glass` sets its own position; the bar must stay fixed. */
+.dc-mobilebar.glass {
+  position: fixed;
+}
+
+.dc-mobilebar-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2);
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.dc-mobilebar-btn svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.dc-mobilebar-btn[aria-pressed='true'],
+.dc-mobilebar-btn:active {
+  background: var(--surface-active);
+}
+
+html[dir='rtl'] .dc-mobilebar .flip-rtl {
+  transform: scaleX(-1);
+}
+
+/* Keep the caret clear of the toolbar and keyboard when scrolling it into view. */
+@media (pointer: coarse) {
+  [data-scroll-pane] {
+    scroll-padding-block-end: calc(var(--mobilebar-h) + var(--kb-inset) + 16px);
+  }
+
+  .dc-prose > * {
+    scroll-margin-block-end: calc(var(--mobilebar-h) + var(--kb-inset) + 16px);
+  }
+
+  .dc-editor {
+    padding-block-end: calc(var(--mobilebar-h) + var(--kb-inset));
+  }
+
+  /* Selection tools sit above the bar, away from Android's own copy/paste menu. */
+  .dc-bubble,
+  .dc-linkcard {
+    top: auto !important;
+    bottom: calc(var(--kb-inset) + var(--mobilebar-h) + var(--safe-bottom) + 8px) !important;
+    inset-inline: 8px !important;
+    max-inline-size: none;
+  }
+
+  .dc-bubble {
+    overflow-x: auto;
+  }
+
+  .dc-bubble > * {
+    flex: none;
+  }
+}
+
+/* ---- Menus and the slash menu become bottom sheets ---- */
+@media (max-width: 600px) {
+  [data-radix-popper-content-wrapper]:has([role='menu'], [role='dialog'], [role='listbox']) {
+    position: fixed !important;
+    top: auto !important;
+    bottom: var(--kb-inset) !important;
+    inset-inline: 0 !important;
+    transform: none !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  [data-radix-popper-content-wrapper] > :is([role='menu'], [role='dialog'], [role='listbox']) {
+    box-sizing: border-box;
+    inline-size: 100% !important;
+    max-inline-size: none !important;
+    max-block-size: min(70vh, calc(100vh - var(--kb-inset) - 48px)) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    padding-block-end: max(8px, var(--safe-bottom));
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    box-shadow:
+      0 -8px 32px rgb(0 0 0 / 0.28),
+      0 0 0 100vmax rgb(0 0 0 / 0.001);
+  }
+
+  .dc-popup {
+    top: auto !important;
+    bottom: var(--kb-inset) !important;
+    inset-inline: 0 !important;
+    inline-size: auto;
+    max-block-size: min(45vh, calc(100vh - var(--kb-inset) - 96px));
+    padding-block-end: max(4px, var(--safe-bottom));
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    z-index: calc(var(--z-popover) + 1);
+  }
+}
+
+/* ---- Phones: less blur (same tint and borders, far cheaper to composite) ---- */
+@media (max-width: 600px), (pointer: coarse) {
+  :root .glass {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  :root .glass::before {
+    display: none;
+  }
+
+  :root .glass-dim {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (pointer: coarse) {
+  /* Seven- and eight-column pickers must fit a 320px screen. */
+  [role='grid'] :is(button, [role='gridcell']) {
+    min-inline-size: 0;
+  }
+}
+
+/* ---- Fixed overlays stay inside the safe area and above the keyboard ---- */
+@media (max-width: 768px) {
+  .dc-lightbox {
+    padding-block: var(--safe-top) var(--safe-bottom);
+  }
+
+  .dc-columns {
+    min-inline-size: 0;
+  }
+
+  .dc-prose .tableWrapper {
+    overflow-x: auto;
+  }
+
+  .dc-file-card {
+    flex-wrap: wrap;
+  }
+
+  .dc-file-actions {
+    margin-inline-start: auto;
+  }
+}

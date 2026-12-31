@@ -71,3 +71,9 @@
   outline: 2px solid var(--focus-color);
   outline-offset: 2px;
 }
+
+@media (hover: none), (pointer: coarse) {
+  .coverActions {
+    opacity: 1;
+  }
+}

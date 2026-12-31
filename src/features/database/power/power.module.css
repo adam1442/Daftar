@@ -839,3 +839,43 @@
     transition: none;
   }
 }
+
+@media (pointer: coarse) {
+  .calAdd {
+    opacity: 1;
+  }
+
+  /* Bars and day buttons live on a fixed lane grid. */
+  .calBarMain,
+  .calMore,
+  .calAdd,
+  .tlBar {
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+
+  .calHandle,
+  .tlHandle {
+    inline-size: 16px;
+  }
+}
+
+/* A month is seven columns: keep them readable and pan sideways. */
+@media (max-width: 600px) {
+  .cal {
+    overflow-x: auto;
+  }
+
+  .calHead {
+    flex-wrap: wrap;
+  }
+
+  .calGrid {
+    min-inline-size: 560px;
+  }
+
+  .gallery,
+  .gallery[data-size] {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}

@@ -16,6 +16,7 @@ import '@/styles/motion.generated.css';
 import '@/styles/motion.css';
 import '@/styles/glass.css';
 import '@/styles/print.css';
+import './styles/mobile.css';
 
 // Resolve the glass tier before first render so the first frame already has the right material.
 initGlass();

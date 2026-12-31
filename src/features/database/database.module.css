@@ -1280,3 +1280,71 @@ div.popoverWide {
   align-items: center;
   gap: 2px;
 }
+
+@media (pointer: coarse) {
+  .rowHandle,
+  .openRow,
+  .footerHint {
+    opacity: 1;
+  }
+
+  /* The select column is 52px wide: handle and "open" stay narrow but full height. */
+  .rowHandle,
+  .openRow {
+    block-size: 44px;
+    min-inline-size: 0;
+    inline-size: 22px;
+  }
+
+  .openRow {
+    inline-size: 32px;
+    inset-inline-end: -14px;
+    background: var(--surface-raised);
+  }
+
+  .resizer {
+    inline-size: 20px;
+  }
+
+  .item {
+    min-block-size: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .tabs,
+  .tabList {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .toolGroup {
+    flex-wrap: wrap;
+  }
+
+  .bulkBar {
+    flex-wrap: wrap;
+  }
+
+  .rowProp {
+    grid-template-columns: minmax(80px, 110px) 1fr;
+  }
+
+  .peek {
+    inline-size: 100%;
+    padding-block: var(--safe-top) max(var(--safe-bottom), var(--kb-inset));
+  }
+
+  /* A pinned title column would cover most of the screen. */
+  .cell[data-sticky],
+  .footerCell[data-sticky],
+  .headerCell[data-sticky] {
+    position: relative;
+    inset-inline-start: auto !important;
+  }
+}

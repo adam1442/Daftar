@@ -37,6 +37,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from 'react';
+import { isTouch } from '@/ui/useTouch';
 import { clampWidth, DEFAULT_COLUMN_WIDTH, TITLE_COLUMN_WIDTH } from '@/core/database/defaults';
 import { copyRect } from '@/core/database/paste';
 import { parseTsv } from '@/core/database/tsv';
@@ -465,7 +466,7 @@ export function TableView({
   const density = useSettingsStore((s) => s.density);
   const announce = useUiStore((s) => s.announce);
   const hintId = useId();
-  const rowH = density === 'compact' ? 28 : 36;
+  const rowH = isTouch() ? 45 : density === 'compact' ? 28 : 36;
   const { rows, columns: cols } = ctrl;
   const n = rows.length;
   const m = cols.length;

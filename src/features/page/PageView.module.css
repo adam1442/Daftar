@@ -215,3 +215,31 @@ a.crumbLink:hover {
 .column[data-wide] {
   max-inline-size: none;
 }
+
+@media (hover: none), (pointer: coarse) {
+  .addIcon {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .topBar {
+    margin-inline: var(--space-2);
+    padding-inline: var(--space-1);
+    gap: 2px;
+  }
+
+  .breadcrumb {
+    flex: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .crumbLink {
+    max-inline-size: 120px;
+  }
+
+  .title {
+    font-size: var(--text-2xl);
+  }
+}

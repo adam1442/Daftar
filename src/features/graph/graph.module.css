@@ -210,3 +210,12 @@
     transition: none;
   }
 }
+
+@media (max-width: 600px) {
+  .panel {
+    inset: 0;
+    inline-size: 100%;
+    border-radius: 0;
+    padding-block: var(--safe-top) var(--safe-bottom);
+  }
+}

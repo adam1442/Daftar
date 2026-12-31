@@ -506,3 +506,9 @@
     flex-direction: column;
   }
 }
+
+@media (pointer: coarse) {
+  .cardMenu {
+    opacity: 1;
+  }
+}

@@ -177,3 +177,39 @@
     background: transparent;
   }
 }
+
+/* Phones: a swipeable drawer and edge-to-edge content inside the safe area. */
+@media (max-width: 768px) {
+  .shell > aside {
+    inset-block: 0;
+    margin: 0;
+    padding-block: var(--safe-top) var(--safe-bottom);
+    padding-inline-start: var(--safe-left);
+    inline-size: min(320px, 86vw);
+    transition:
+      transform var(--dur-3) var(--ease-out),
+      visibility 0s linear 0s;
+  }
+
+  .shell > aside[data-open='false'] {
+    transform: translateX(-105%);
+    transition:
+      transform var(--dur-3) var(--ease-out),
+      visibility 0s linear var(--dur-3);
+  }
+
+  :global(html[dir='rtl']) .shell > aside {
+    padding-inline-start: var(--safe-right);
+  }
+
+  :global(html[dir='rtl']) .shell > aside[data-open='false'] {
+    transform: translateX(105%);
+  }
+
+  .main {
+    padding-block-start: var(--safe-top);
+    padding-inline: var(--safe-left) var(--safe-right);
+    padding-block-end: max(var(--safe-bottom), var(--kb-inset));
+    box-shadow: none;
+  }
+}
