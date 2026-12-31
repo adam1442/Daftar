@@ -4,7 +4,11 @@ import { generateNKeysBetween } from '../src/core/lib/fractionalIndex';
 import { boot } from './helpers';
 
 async function createDatabase(page: Page, title: string): Promise<string> {
+  const before = page.url();
   await page.getByRole('button', { name: 'New table database' }).click();
+  // The old page's title field stays until the new route has rendered.
+  await page.waitForURL((url) => url.href !== before);
+  await page.getByRole('grid').waitFor();
   const input = page.getByRole('textbox', { name: 'Page title' });
   await input.waitFor();
   await input.fill(title);
