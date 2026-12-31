@@ -167,9 +167,9 @@
 ## رفع گیر کردن اندروید روی صفحهٔ شروع (0.0.3)
 - [x] splash در `BootSignal` (همهٔ پلتفرم‌ها)؛ `showMainWindow` همچنان فقط دسکتاپ
 - [x] محافظ شروع در `index.html` (`#boot-guard`، مهلت ۱۲ ثانیه، بدون پاک‌کردن داده) + تست‌ها
-- [ ] تست شبیه‌ساز API 33 در `release.yml`
+- [ ] تست شبیه‌ساز API 33 در `release.yml` (نوشته شد؛ هنوز اجرا نشده)
 - [ ] dry_run و انتشار 0.0.3
 
-**قدم بعدی دقیق:** نوشتن `scripts/release/android-test.mjs` و jobهای `android-debug` و `android-test` در `release.yml`.
+**قدم بعدی دقیق:** اجرای «انتشار» با version=0.0.3 و dry_run=true و بررسی artifact `android-test`.
 
 تصمیم: خطای بازشدن پایگاه داده همچنان `SafeMode` را نشان می‌دهد (حالا با متن خطا)، چون خروجی گرفتن از داده‌ها را هم دارد.
