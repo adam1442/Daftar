@@ -276,7 +276,10 @@ async function deepTest() {
     }
   }
   if (expected.length === 1) problems.push('Android key input never reached the editor');
-  await page.send('Input.insertText', { text: ` ${PERSIAN}` });
+  // Commit the keyboard's composing word first: a DevTools insert would overwrite part of it.
+  adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER');
+  await sleep(1500);
+  await page.send('Input.insertText', { text: PERSIAN });
   const kept = expected.map((t) => `${editorText}.includes('${t}')`).join(' && ');
   await page.wait('Persian text in the editor', kept, 10_000);
   log('ok: Persian text typed');
