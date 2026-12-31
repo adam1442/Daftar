@@ -1,0 +1,102 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  overflow: hidden;
+}
+
+.shell {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-block-size: 0;
+}
+
+.shell[data-sidebar='false'] {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+
+.shell > aside {
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.shell > aside[data-open='false'] {
+  visibility: hidden;
+}
+
+.main {
+  grid-column: -2;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.main:focus {
+  outline: none;
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: 720px;
+  margin-inline: auto;
+  padding: 64px 24px;
+}
+
+.backdrop {
+  display: none;
+}
+
+.skip {
+  position: fixed;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2);
+  background: var(--surface-app);
+  color: var(--text-primary);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.focusExit {
+  position: fixed;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  z-index: 40;
+}
+
+@media (max-width: 768px) {
+  .shell,
+  .shell[data-sidebar='false'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell > aside {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 30;
+    inline-size: min(var(--sidebar-w), 85vw);
+    background: var(--surface-app);
+  }
+
+  .main {
+    grid-column: 1;
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    border: 0;
+    background: rgb(0 0 0 / 35%);
+  }
+}
