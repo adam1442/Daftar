@@ -1,6 +1,6 @@
 [package]
 name = "daftar"
-version = "0.0.0"
+version = "0.0.1"
 description = "Daftar local-first workspace"
 authors = ["Daftar"]
 edition = "2021"
