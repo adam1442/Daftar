@@ -22,6 +22,7 @@ describe('attachment lifecycle', () => {
       createdAt: 1,
     });
     useWorkspaceStore.getState().setContent(first, () => attachment('shared'));
+    await useWorkspaceStore.getState().flushContent();
     const copy = useWorkspaceStore.getState().duplicatePage(first);
     if (!copy) throw new Error('not duplicated');
 
