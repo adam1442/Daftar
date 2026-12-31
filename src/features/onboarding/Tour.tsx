@@ -97,10 +97,13 @@ export function Tour() {
   };
 
   const rtl = document.documentElement.dir === 'rtl';
+  // Keep the card (CSS: min(340px, 100vw - 32px)) on screen, also on phones.
+  const cardWidth = Math.min(340, window.innerWidth - 32);
+  const clampX = (x: number): number => Math.max(16, Math.min(x, window.innerWidth - cardWidth - 16));
   const cardStyle = box
     ? {
         insetBlockStart: Math.max(12, Math.min(box.top, window.innerHeight - 260)),
-        insetInlineStart: rtl ? window.innerWidth - box.left + 14 : box.left + box.width + 14,
+        insetInlineStart: clampX(rtl ? window.innerWidth - box.left + 14 : box.left + box.width + 14),
       }
     : { insetBlockStart: 96, insetInlineStart: 24 };
 

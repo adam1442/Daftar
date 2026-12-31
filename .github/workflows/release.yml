@@ -231,6 +231,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: نصب و آزمایش APK
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         env:
           DEBUG_APK: apk/debug/debug.apk

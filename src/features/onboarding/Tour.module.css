@@ -10,7 +10,7 @@
   z-index: calc(var(--z-overlay) + 1);
   border-radius: var(--radius-3);
   box-shadow:
-    0 0 0 9999px color-mix(in srgb, #000 55%, transparent),
+    0 0 0 9999px rgb(0 0 0 / 55%),
     0 0 0 2px var(--accent);
   pointer-events: none;
   transition:

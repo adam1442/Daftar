@@ -119,7 +119,9 @@ async function connect() {
     } else if (message.method === 'Runtime.consoleAPICalled' && /error|warn/.test(p.type)) {
       log(`console.${p.type}: ${p.args.map((a) => a.value ?? a.description).join(' ')}`);
     } else if (message.method === 'Log.entryAdded' && /error|warning/.test(p.entry.level)) {
-      log(`webview ${p.entry.level}: ${p.entry.text} ${p.entry.url ?? ''}`.slice(0, 600));
+      const line = `webview ${p.entry.level}: ${p.entry.text} ${p.entry.url ?? ''}`.slice(0, 600);
+      log(line);
+      if (line.includes('Content Security Policy')) problems.push(line);
     }
   };
   const send = (method, params = {}) =>
@@ -210,6 +212,13 @@ async function deepTest() {
   screenshot('01-first-run');
 
   // The welcome tour is modal on the first run.
+  const card = await page.evaluate(`(() => {
+    const r = document.querySelector('[role="dialog"]')?.getBoundingClientRect();
+    return r ? { left: r.left, right: r.right, width: innerWidth } : null;
+  })()`);
+  if (card && (card.left < 0 || card.right > card.width + 1)) {
+    problems.push(`welcome tour is off screen: ${JSON.stringify(card)}`);
+  }
   const skipped = await page.evaluate(`(() => {
     const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => x.textContent.includes('رد کردن'));
     b?.click();
@@ -242,17 +251,31 @@ async function deepTest() {
   await page.tap('main h1 input');
   await page.send('Input.insertText', { text: TITLE });
   await page.tap('main .ProseMirror');
-  await sleep(1000);
-  adb('shell', 'input', 'text', TYPED); // through the Android input system
-  await sleep(1000);
-  await page.send('Input.insertText', { text: ` ${PERSIAN}` });
-  const editorText = `document.querySelector('main .ProseMirror').textContent`;
-  await page.wait(
-    'typed text in the editor',
-    `${editorText}.includes('${TYPED}') && ${editorText}.includes('${PERSIAN}')`,
-    10_000,
+  await sleep(4000); // the on-screen keyboard may still be starting
+  await page.evaluate(
+    `window.__keys = 0; addEventListener('keydown', () => window.__keys++, true)`,
   );
-  log('ok: typing works (Android key input and Persian text)');
+  const editorText = `document.querySelector('main .ProseMirror').textContent`;
+  const expected = [PERSIAN];
+  for (let attempt = 1; attempt <= 3 && expected.length === 1; attempt++) {
+    adb('shell', 'input', 'text', TYPED); // through the Android input system
+    try {
+      await page.wait('key input', `${editorText}.includes('${TYPED}')`, 6_000);
+      expected.push(TYPED);
+      log(`ok: Android key input reaches the editor (attempt ${attempt})`);
+    } catch {
+      log(
+        await page.evaluate(
+          `'key input missing: focus=' + document.activeElement?.className + ' keydowns=' + window.__keys`,
+        ),
+      );
+    }
+  }
+  if (expected.length === 1) problems.push('Android key input never reached the editor');
+  await page.send('Input.insertText', { text: ` ${PERSIAN}` });
+  const kept = expected.map((t) => `${editorText}.includes('${t}')`).join(' && ');
+  await page.wait('Persian text in the editor', kept, 10_000);
+  log('ok: Persian text typed');
   screenshot('05-typed');
   adb('shell', 'input', 'keyevent', 'KEYCODE_ESCAPE');
 
@@ -287,11 +310,7 @@ async function deepTest() {
     const label = document.getElementById(item.getAttribute('aria-labelledby'));
     (label.closest('a,button') ?? label).click();
   })()`);
-  await page.wait(
-    'text kept after restart',
-    `${editorText}.includes('${TYPED}') && ${editorText}.includes('${PERSIAN}')`,
-    15_000,
-  );
+  await page.wait('text kept after restart', kept, 15_000);
   await sleep(1500);
   screenshot('08-after-restart');
   log('ok: title and text survive closing and reopening the app');
@@ -323,5 +342,6 @@ try {
   for (const e of exceptions) problems.push(`uncaught: ${e.slice(0, 800)}`);
   log(problems.length ? `FAILED:\n${problems.join('\n')}` : 'PASSED');
   save('report.txt', report.join('\n'));
-  process.exitCode = problems.length ? 1 : 0;
+  // An open DevTools socket must not keep the job running.
+  process.exit(problems.length ? 1 : 0);
 }

@@ -208,3 +208,15 @@
   --border-subtle: var(--glass-hairline);
   --border-default: var(--glass-hairline);
 }
+
+/* WebViews older than Chromium 111 lack color-mix(), which would leave glass surfaces transparent. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  :root[data-glass] .glass {
+    background: var(--surface-overlay-strong);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root[data-glass] .glass-accent {
+    background: var(--accent-8);
+  }
+}

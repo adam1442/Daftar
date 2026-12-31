@@ -85,7 +85,9 @@ export function useMobileBehaviors(): void {
 
   // Picking a page in the drawer should reveal it.
   useEffect(() => {
-    if (narrow() && useUiStore.getState().sidebarOpen) useUiStore.getState().setSidebarOpen(false);
+    const ui = useUiStore.getState();
+    // The welcome tour points at the drawer, so it stays open while the tour runs.
+    if (narrow() && ui.sidebarOpen && !ui.tourOpen) ui.setSidebarOpen(false);
   }, [pathname, pageId]);
 
   useEffect(() => {
