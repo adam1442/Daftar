@@ -20,6 +20,7 @@ import { Dialog } from '@/ui/Dialog';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import styles from './SettingsDialog.module.css';
 import { platform } from '@/platform';
+import { SyncSettings } from '@/features/sync/SyncSettings';
 import type { RuntimeInfo } from '@/platform/types';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -179,6 +180,7 @@ export function SettingsDialog() {
             </div>
           ))}
         </section>
+        <SyncSettings />
         {platform.isDesktop ? (
           <section className={styles['features']} aria-labelledby="settings-desktop-title">
             <h3 id="settings-desktop-title" className={styles['featuresTitle']}>

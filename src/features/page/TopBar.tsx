@@ -5,6 +5,7 @@ import { IconButton } from '@/ui/IconButton';
 import { modKey } from '@/ui/platform';
 import { useUiStore } from '@/store/uiStore';
 import { glassClass } from '@/ui/glass';
+import { SyncIndicator } from '@/features/sync/SyncIndicator';
 import { NotificationBell } from '@/features/reminders/NotificationBell';
 import styles from './PageView.module.css';
 
@@ -26,6 +27,7 @@ export function TopBar({ children }: { children?: ReactNode }) {
         </IconButton>
       )}
       {children}
+      <SyncIndicator />
       <NotificationBell />
       <IconButton
         label={t('ed.shortcuts.open')}
