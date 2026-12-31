@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 /** Screenshots of the first screen for visual review, plus a log of anything that keeps moving. */
 for (const [name, viewport, scheme] of [
@@ -28,5 +28,8 @@ for (const [name, viewport, scheme] of [
     await page.keyboard.press('Escape');
     await page.waitForTimeout(800);
     await page.screenshot({ path: info.outputPath(`${name}-after-escape.png`) });
+    // The content column must be visible whether the drawer is open or closed.
+    const main = await page.locator('main#main').boundingBox();
+    expect(main?.width ?? 0).toBeGreaterThan(viewport.width / 2);
   });
 }

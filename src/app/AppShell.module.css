@@ -109,7 +109,7 @@
 
 @media (max-width: 768px) {
   .shell,
-  .shell[data-sidebar='false'] {
+  .shell[data-sidebar='closed'] {
     grid-template-columns: minmax(0, 1fr);
   }
 
