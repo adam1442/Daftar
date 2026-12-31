@@ -57,6 +57,39 @@
           opacity: 1;
         }
       }
+      #boot-error {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        overflow: auto;
+        box-sizing: border-box;
+        padding: 48px 24px;
+        background: #121214;
+        color: #f4f4f5;
+        font: 15px/1.8 system-ui, sans-serif;
+        text-align: center;
+      }
+      #boot-error pre {
+        max-height: 40vh;
+        overflow: auto;
+        padding: 12px;
+        border-radius: 8px;
+        background: #1f1f23;
+        font-size: 12px;
+        text-align: left;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        user-select: text;
+      }
+      #boot-error button {
+        min-height: 44px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 10px;
+        background: #5b5bd6;
+        color: #fff;
+        font: inherit;
+      }
       @media (prefers-reduced-motion: reduce) {
         html.desktop-booting #desktop-splash {
           animation: none;
@@ -92,6 +125,78 @@
         } catch (e) {
           /* keep the static defaults */
         }
+      })();
+    </script>
+    <script id="boot-guard">
+      /*
+       * Startup guard (independent of the app bundle): if the app fails or does not finish starting,
+       * replace the splash with a readable error and a retry button. It never touches stored data.
+       */
+      (function () {
+        var TIMEOUT_MS = 12000;
+        var done = false;
+        var errors = [];
+        function note(error) {
+          if (!error) return;
+          var text = String(error.message ? (error.name || 'Error') + ': ' + error.message : error);
+          if (error.stack) text += '\n' + String(error.stack).split('\n').slice(0, 5).join('\n');
+          if (errors.length < 5 && errors.indexOf(text) < 0) errors.push(text);
+        }
+        function add(parent, tag, text, dir) {
+          var el = document.createElement(tag);
+          el.textContent = text;
+          el.dir = dir;
+          parent.appendChild(el);
+          return el;
+        }
+        function show() {
+          if (done) return;
+          if (!document.body) return void document.addEventListener('DOMContentLoaded', show);
+          document.documentElement.classList.remove('desktop-booting');
+          var old = document.getElementById('boot-error');
+          if (old) old.remove();
+          var box = document.createElement('div');
+          box.id = 'boot-error';
+          box.setAttribute('role', 'alert');
+          add(box, 'h1', 'دفتر اجرا نشد', 'rtl');
+          add(box, 'p', 'راه‌اندازی برنامه کامل نشد. داده‌های شما پاک نشده‌اند.', 'rtl');
+          add(box, 'p', 'Daftar could not finish starting. Your data has not been deleted.', 'ltr');
+          add(box, 'pre', errors.join('\n\n') || 'Startup timed out (no error was reported).', 'ltr');
+          add(box, 'pre', navigator.userAgent, 'ltr');
+          add(box, 'button', 'تلاش دوباره · Retry', 'rtl').addEventListener('click', function () {
+            window.location.reload();
+          });
+          document.body.appendChild(box);
+          // The desktop window starts hidden; show it so that the message can be seen.
+          var tauri = window.__TAURI_INTERNALS__;
+          if (tauri && tauri.invoke && !/android/i.test(navigator.userAgent)) {
+            tauri.invoke('plugin:window|show', { label: 'main' }).catch(function () {});
+          }
+        }
+        function onError(event) {
+          note(event.error || event.message);
+        }
+        function onRejection(event) {
+          note(event.reason);
+        }
+        window.addEventListener('error', onError);
+        window.addEventListener('unhandledrejection', onRejection);
+        var timer = setTimeout(show, TIMEOUT_MS);
+        window.__daftarBoot = {
+          ready: function () {
+            done = true;
+            clearTimeout(timer);
+            window.removeEventListener('error', onError);
+            window.removeEventListener('unhandledrejection', onRejection);
+            var box = document.getElementById('boot-error');
+            if (box) box.remove();
+          },
+          fail: function (error) {
+            if (done) return;
+            note(error);
+            show();
+          },
+        };
       })();
     </script>
   </head>

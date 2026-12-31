@@ -14,6 +14,7 @@ export function SafeMode() {
   const t = useT();
   const status = useWorkspaceStore((s) => s.status);
   const invalid = useWorkspaceStore((s) => s.invalidCount);
+  const loadError = useWorkspaceStore((s) => s.loadError);
   const [confirm, setConfirm] = useState(false);
   const toast = useUiStore((s) => s.pushToast);
 
@@ -28,6 +29,11 @@ export function SafeMode() {
       <ShieldAlert size={32} aria-hidden="true" />
       <h1 className={styles['title']}>{t('safe.title')}</h1>
       <p className={styles['body']}>{status === 'safe' ? t('safe.bodyCorrupt', { count: invalid }) : t('safe.bodyError')}</p>
+      {status === 'error' && loadError ? (
+        <p className={styles['body']} dir="ltr">
+          <code>{loadError}</code>
+        </p>
+      ) : null}
       <div className={styles['actions']}>
         <Button variant="primary" onClick={() => void exportRaw()}>
           {t('safe.exportRaw')}

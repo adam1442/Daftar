@@ -48,9 +48,11 @@ export function Providers({ children }: { children: ReactNode }) {
 
   // Boot order matters: preferences (language drives the seed content) before the workspace.
   useEffect(() => {
-    void Promise.all([useSettingsStore.getState().hydrate(), useUiStore.getState().hydrate()]).then(
-      () => Promise.all([useWorkspaceStore.getState().load(), useDatabaseStore.getState().load()]),
-    );
+    void Promise.all([useSettingsStore.getState().hydrate(), useUiStore.getState().hydrate()])
+      .then(() =>
+        Promise.all([useWorkspaceStore.getState().load(), useDatabaseStore.getState().load()]),
+      )
+      .catch((error: unknown) => window.__daftarBoot?.fail(error));
     void useRecentStore.getState().hydrate();
     // Search index, daily backup and folder auto-save start when the browser is idle (separate chunk).
     let stopBackground: (() => void) | null = null;

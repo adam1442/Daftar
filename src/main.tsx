@@ -33,7 +33,13 @@ for (const type of ['dragover', 'drop'] as const) {
 const container = document.getElementById('root');
 if (!container) throw new Error('Missing #root element');
 
-createRoot(container).render(
+createRoot(container, {
+  // A render crash during startup would otherwise leave only the splash or a blank screen.
+  onUncaughtError: (error) => {
+    console.error(error);
+    window.__daftarBoot?.fail(error);
+  },
+}).render(
   <StrictMode>
     <App />
   </StrictMode>,

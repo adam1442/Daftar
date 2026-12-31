@@ -46,6 +46,8 @@ interface WorkspaceState {
   saveState: SaveState;
   /** Number of stored page records that failed validation at load. */
   invalidCount: number;
+  /** Why the last load failed (shown in safe mode). */
+  loadError?: string;
   load: () => Promise<void>;
   /** Re-runs `load` from scratch (safe-mode "try again"). */
   retryLoad: () => Promise<void>;
@@ -253,8 +255,9 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             s.invalidCount = invalidCount;
             s.status = invalidCount > 0 ? 'safe' : 'ready';
           });
-        } catch {
+        } catch (error) {
           set((s) => {
+            s.loadError = String(error);
             s.status = 'error';
           });
         }

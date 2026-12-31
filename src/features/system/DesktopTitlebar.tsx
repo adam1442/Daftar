@@ -10,7 +10,6 @@ export function DesktopTitlebar() {
   useEffect(() => {
     if (!platform.isDesktop) return;
     void platform.showMainWindow();
-    document.documentElement.classList.remove('desktop-booting');
   }, []);
   if (!platform.isDesktop) return null;
 
