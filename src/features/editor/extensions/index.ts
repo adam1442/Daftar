@@ -21,6 +21,7 @@ import { MathBlock, MathInline } from './math';
 import { MermaidBlock } from './mermaid';
 import { TableOfContents } from './tableOfContents';
 import { DirectionExtension } from './direction';
+import { FileAttachment } from './fileAttachment';
 import { ImageBlock } from './image';
 import { Keys, type KeyHooks } from './keys';
 import { PageMention } from './pageMention';
@@ -93,6 +94,7 @@ export function buildExtensions(options: BuildOptions): Extensions {
     Callout,
     Toggle,
     ImageBlock.configure({ getPageId }),
+    FileAttachment.configure({ getPageId }),
     Bookmark,
     Columns,
     Column,

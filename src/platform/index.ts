@@ -7,6 +7,6 @@ const isTauriRuntime = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in
 
 // The compile-time flag lets the ordinary PWA build eliminate every native import.
 export const platform: PlatformService =
-  __DAFTAR_TAURI__ && isTauriRuntime
+  typeof __DAFTAR_TAURI__ !== 'undefined' && __DAFTAR_TAURI__ && isTauriRuntime
     ? (await import('./tauriPlatform')).tauriPlatform
     : webPlatform;

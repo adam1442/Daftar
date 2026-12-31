@@ -346,7 +346,10 @@ describe('.daftar.json', () => {
       createdAt: 1,
       data: 'AA==',
     };
-    expect(parseDaftarFile(env({ assets: [asset] }))).toMatchObject({
+    // Any type may be attached; it is restored but never rendered (see fileTypes.ts).
+    expect(parseDaftarFile(env({ assets: [asset] }))).toMatchObject({ ok: true });
+    const huge = { ...asset, type: 'text/html', data: btoa('x'.repeat(25 * 1024 * 1024 + 1)) };
+    expect(parseDaftarFile(env({ assets: [huge] }))).toMatchObject({
       ok: false,
       issues: [{ code: 'unsafeAsset' }],
     });

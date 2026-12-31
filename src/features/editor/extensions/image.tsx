@@ -5,11 +5,12 @@ import {
   type Editor,
   type NodeViewProps,
 } from '@tiptap/react';
-import { ImageOff, Pencil } from 'lucide-react';
+import { ImageOff, Maximize2, Pencil } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useT, useDirection } from '@/i18n/useT';
-import { useUiStore } from '@/store/uiStore';
-import { freshImages, getAssetUrl, isImageFile, storeImage } from '../assets';
+import { freshImages, getAssetUrl } from '../assets';
+import { insertFiles, pickFiles } from '../insertFiles';
+import { ImageLightbox } from './ImageLightbox';
 
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
@@ -26,32 +27,6 @@ export interface ImageOptions {
   getPageId: () => string;
 }
 
-/** Stores image files as assets and inserts image blocks at the selection. */
-export async function insertImageFiles(
-  editor: Editor,
-  files: readonly File[],
-  pageId: string,
-  position?: number,
-): Promise<void> {
-  for (const file of files.filter(isImageFile)) {
-    try {
-      const assetId = await storeImage(file, pageId);
-      freshImages.add(assetId);
-      const content = { type: 'image', attrs: { assetId, alt: null } };
-      const chain = editor.chain().focus();
-      (position === undefined
-        ? chain.insertContent(content)
-        : chain.insertContentAt(position, content)
-      ).run();
-    } catch (error) {
-      useUiStore.getState().pushToast({
-        key: error instanceof RangeError ? 'ed.image.tooLarge' : 'toast.persistFailed',
-        tone: 'danger',
-      });
-    }
-  }
-}
-
 function ImageView({ node, updateAttributes, selected, editor }: NodeViewProps) {
   const t = useT();
   const rtl = useDirection() === 'rtl';
@@ -65,6 +40,7 @@ function ImageView({ node, updateAttributes, selected, editor }: NodeViewProps) 
   const [url, setUrl] = useState<string | null>(src);
   const [failed, setFailed] = useState(false);
   const [editingAlt, setEditingAlt] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const [altDraft, setAltDraft] = useState(alt ?? '');
   const [captionDraft, setCaptionDraft] = useState(caption);
   const [liveWidth, setLiveWidth] = useState<number | null>(null);
@@ -163,6 +139,7 @@ function ImageView({ node, updateAttributes, selected, editor }: NodeViewProps) 
               alt={alt ?? ''}
               draggable={false}
               onError={() => setFailed(true)}
+              onDoubleClick={() => setFullscreen(true)}
             />
           ) : (
             <div className="dc-image-missing" role="img" aria-label={t('ed.image.loadFailed')}>
@@ -170,6 +147,16 @@ function ImageView({ node, updateAttributes, selected, editor }: NodeViewProps) 
               <span>{t('ed.image.loadFailed')}</span>
             </div>
           )}
+          {url && !failed ? (
+            <button
+              type="button"
+              className="dc-image-expand"
+              aria-label={t('ed.image.fullscreen')}
+              onClick={() => setFullscreen(true)}
+            >
+              <Maximize2 size={13} aria-hidden="true" />
+            </button>
+          ) : null}
           <div
             className="dc-resize"
             role="slider"
@@ -234,6 +221,15 @@ function ImageView({ node, updateAttributes, selected, editor }: NodeViewProps) 
               {t('ed.image.decorative')}
             </button>
           </form>
+        ) : null}
+
+        {fullscreen && url ? (
+          <ImageLightbox
+            url={url}
+            alt={alt ?? ''}
+            assetId={assetId}
+            onClose={() => setFullscreen(false)}
+          />
         ) : null}
 
         <figcaption className="dc-caption">
@@ -331,18 +327,9 @@ export const ImageBlock = Node.create<ImageOptions>({
       pickImage:
         () =>
         ({ editor }) => {
-          const input = document.createElement('input');
-          input.type = 'file';
-          input.accept = 'image/*';
-          input.multiple = true;
-          input.addEventListener('change', () => {
-            void insertImageFiles(
-              editor as Editor,
-              [...(input.files ?? [])],
-              this.options.getPageId(),
-            );
+          pickFiles({ accept: 'image/*' }, (files) => {
+            void insertFiles(editor as Editor, files, this.options.getPageId());
           });
-          input.click();
           return true;
         },
     };

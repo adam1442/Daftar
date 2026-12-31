@@ -22,6 +22,7 @@ export type BlockId =
   | 'codeBlock'
   | 'divider'
   | 'image'
+  | 'file'
   | 'bookmark'
   | 'table'
   | 'database'
@@ -152,6 +153,14 @@ export const BLOCKS: readonly BlockSpec[] = [
     label: 'ed.block.image',
     description: 'ed.block.image.desc',
     aliases: ['image', 'img', 'picture', 'photo', 'upload', 'عکس'],
+    turnInto: false,
+  },
+  {
+    id: 'file',
+    group: 'media',
+    label: 'ed.block.file',
+    description: 'ed.block.file.desc',
+    aliases: ['file', 'attach', 'attachment', 'upload', 'pdf', 'audio', 'video', 'فایل', 'پیوست'],
     turnInto: false,
   },
   {

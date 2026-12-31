@@ -85,10 +85,31 @@
   display: none;
 }
 
-/* Narrow screens: the sidebar becomes an overlay drawer instead of squeezing the content. */
-@media (max-width: 720px) {
+.skip {
+  position: fixed;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2);
+  background: var(--surface-app);
+  color: var(--text-primary);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.focusExit {
+  position: fixed;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  z-index: 40;
+}
+
+@media (max-width: 768px) {
   .shell,
-  .shell[data-sidebar='closed'] {
+  .shell[data-sidebar='false'] {
     grid-template-columns: minmax(0, 1fr);
   }
 

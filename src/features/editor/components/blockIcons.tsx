@@ -24,6 +24,7 @@ import {
   ListTree,
   Sigma,
   Workflow,
+  Paperclip,
 } from 'lucide-react';
 import type { BlockId } from '../slash/catalog';
 
@@ -41,6 +42,7 @@ export const BLOCK_ICONS: Readonly<Record<BlockId, LucideIcon>> = {
   codeBlock: Code2,
   divider: Minus,
   image: ImageIcon,
+  file: Paperclip,
   bookmark: Link2,
   table: Table2,
   database: Database,
