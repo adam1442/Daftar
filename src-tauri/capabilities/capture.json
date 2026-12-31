@@ -3,5 +3,6 @@
   "identifier": "capture",
   "description": "Reserved least-privilege capability for the future capture window.",
   "windows": ["capture"],
+  "platforms": ["windows", "macOS", "linux"],
   "permissions": ["core:default"]
 }

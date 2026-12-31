@@ -1,0 +1,26 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "mobile",
+  "description": "Minimum IPC access for the Android app.",
+  "windows": ["main"],
+  "platforms": ["android"],
+  "permissions": [
+    "core:default",
+    "core:app:allow-exit",
+    "dialog:allow-save",
+    "fs:allow-write-file",
+    {
+      "identifier": "fs:allow-mkdir",
+      "allow": [{ "path": "$APPCACHE/shared" }, { "path": "$APPCACHE/shared/**" }]
+    },
+    {
+      "identifier": "fs:allow-remove",
+      "allow": [{ "path": "$APPCACHE/shared" }, { "path": "$APPCACHE/shared/**" }]
+    },
+    {
+      "identifier": "fs:scope",
+      "allow": [{ "path": "$APPCACHE/shared/**" }]
+    },
+    "opener:default"
+  ]
+}

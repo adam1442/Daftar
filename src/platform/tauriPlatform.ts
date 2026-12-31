@@ -3,8 +3,15 @@ import { webPlatform } from './webPlatform';
 
 /** Native bindings are loaded only after runtime detection; web bundles use the no-op adapter. */
 export const tauriPlatform: PlatformService = {
+  kind: 'windows',
   isDesktop: true,
-  // WebView2 handles anchor downloads itself. Android (stage 4) needs a native implementation here.
+  canShareFiles: false,
+  shareFile: async () => undefined,
+  canOpenFiles: false,
+  openFile: async () => undefined,
+  onBackButton: async () => () => undefined,
+  exitApp: async () => undefined,
+  // WebView2 handles anchor downloads itself.
   saveFile: webPlatform.saveFile,
   // `window.open` does nothing inside the Tauri webview.
   canOpenDocuments: false,

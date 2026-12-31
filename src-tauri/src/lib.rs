@@ -1,11 +1,14 @@
 #![forbid(unsafe_code)]
 
 use serde::Serialize;
-use std::{
-    fs,
-    path::{Path, PathBuf},
-};
+#[cfg(target_os = "android")]
+mod share;
+
+use std::{fs, path::PathBuf};
+#[cfg(desktop)]
+use std::path::Path;
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+#[cfg(desktop)]
 use tauri_plugin_dialog::DialogExt;
 use thiserror::Error;
 
@@ -15,6 +18,7 @@ enum RuntimeError {
     AppData(String),
     #[error("could not create the data directory: {0}")]
     CreateData(String),
+    #[cfg(desktop)]
     #[error("could not open the data folder: {0}")]
     OpenFolder(String),
 }
@@ -38,6 +42,7 @@ struct RuntimeInfo {
 }
 
 /// Resolve `<exe-dir>/data` only when portable.flag sits beside the executable.
+#[cfg(desktop)]
 fn portable_root(exe_path: &Path) -> Option<PathBuf> {
     let dir = exe_path.parent()?;
     dir.join("portable.flag")
@@ -65,6 +70,7 @@ fn get_runtime_info(state: tauri::State<'_, RuntimeState>) -> RuntimeInfo {
     }
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 fn open_data_directory(state: tauri::State<'_, RuntimeState>) -> Result<(), RuntimeError> {
     #[cfg(target_os = "windows")]
@@ -86,7 +92,13 @@ fn open_data_directory(state: tauri::State<'_, RuntimeState>) -> Result<(), Runt
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_opener::init());
+
+    #[cfg(desktop)]
+    let builder = builder
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
@@ -94,59 +106,92 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }))
-        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![get_runtime_info, open_data_directory])
         .setup(|app| {
-            let exe = std::env::current_exe().map_err(|error| RuntimeError::AppData(error.to_string()))?;
-            let requested_portable = portable_root(&exe);
-            let (portable, data_dir, warning) = if let Some(root) = requested_portable {
-                match ensure_writable(&root) {
-                    Ok(()) => (true, root, None),
-                    Err(error) => {
-                        let user_dir = app.path().app_data_dir().map_err(|path_error| RuntimeError::AppData(path_error.to_string()))?;
-                        ensure_writable(&user_dir)?;
-                        app.dialog().message(format!(
-                            "Portable storage could not be used. Daftar will use this user data folder instead.\n\nذخیره‌سازی قابل‌حمل قابل استفاده نبود. دفتر از پوشهٔ دادهٔ معمول کاربر استفاده می‌کند.\n\n{error}"
-                        ))
-                            .title("Daftar | ذخیره‌سازی قابل‌حمل")
-                            .kind(tauri_plugin_dialog::MessageDialogKind::Warning)
-                            .show(|_| {});
-                        (false, user_dir, Some(error.to_string()))
-                    }
-                }
-            } else {
-                let user_dir = app.path().app_data_dir().map_err(|error| RuntimeError::AppData(error.to_string()))?;
-                ensure_writable(&user_dir)?;
-                (false, user_dir, None)
-            };
-            let webview_dir = if portable { data_dir.join("webview") } else { data_dir.clone() };
-            if portable {
-                for child in ["backups", "logs", "state"] {
-                    ensure_writable(&data_dir.join(child))?;
-                }
-            }
-            app.manage(RuntimeState { portable, data_dir, warning });
-            let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
-                .title("Daftar")
-                // Tauri's native handler would swallow HTML5 file drops into the editor on Windows.
-                .disable_drag_drop_handler()
-                .inner_size(1280.0, 820.0)
-                .min_inner_size(900.0, 560.0)
-                .decorations(false)
-                .visible(false)
-                .shadow(true)
-                .background_color(tauri::window::Color(18, 18, 20, 255));
-            if portable {
-                builder = builder.data_directory(webview_dir);
-            }
-            builder.build()?;
+            setup_desktop(app)?;
             Ok(())
-        })
+        });
+
+    #[cfg(target_os = "android")]
+    let builder = builder
+        .plugin(share::init())
+        .invoke_handler(tauri::generate_handler![get_runtime_info, share::share_file])
+        .setup(|app| {
+            setup_mobile(app)?;
+            Ok(())
+        });
+
+    builder
         .run(tauri::generate_context!())
         .expect("error while running Daftar");
 }
 
-#[cfg(test)]
+/// Mobile: one full-screen webview; data lives in the app sandbox.
+#[cfg(mobile)]
+fn setup_mobile(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    let data_dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| RuntimeError::AppData(error.to_string()))?;
+    ensure_writable(&data_dir)?;
+    app.manage(RuntimeState {
+        portable: false,
+        data_dir,
+        warning: None,
+    });
+    WebviewWindowBuilder::new(app, "main", WebviewUrl::default()).build()?;
+    Ok(())
+}
+
+#[cfg(desktop)]
+fn setup_desktop(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    let exe = std::env::current_exe().map_err(|error| RuntimeError::AppData(error.to_string()))?;
+    let requested_portable = portable_root(&exe);
+    let (portable, data_dir, warning) = if let Some(root) = requested_portable {
+        match ensure_writable(&root) {
+            Ok(()) => (true, root, None),
+            Err(error) => {
+                let user_dir = app.path().app_data_dir().map_err(|path_error| RuntimeError::AppData(path_error.to_string()))?;
+                ensure_writable(&user_dir)?;
+                app.dialog().message(format!(
+                    "Portable storage could not be used. Daftar will use this user data folder instead.\n\nذخیره‌سازی قابل‌حمل قابل استفاده نبود. دفتر از پوشهٔ دادهٔ معمول کاربر استفاده می‌کند.\n\n{error}"
+                ))
+                    .title("Daftar | ذخیره‌سازی قابل‌حمل")
+                    .kind(tauri_plugin_dialog::MessageDialogKind::Warning)
+                    .show(|_| {});
+                (false, user_dir, Some(error.to_string()))
+            }
+        }
+    } else {
+        let user_dir = app.path().app_data_dir().map_err(|error| RuntimeError::AppData(error.to_string()))?;
+        ensure_writable(&user_dir)?;
+        (false, user_dir, None)
+    };
+    let webview_dir = if portable { data_dir.join("webview") } else { data_dir.clone() };
+    if portable {
+        for child in ["backups", "logs", "state"] {
+            ensure_writable(&data_dir.join(child))?;
+        }
+    }
+    app.manage(RuntimeState { portable, data_dir, warning });
+    let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+        .title("Daftar")
+        // Tauri's native handler would swallow HTML5 file drops into the editor on Windows.
+        .disable_drag_drop_handler()
+        .inner_size(1280.0, 820.0)
+        .min_inner_size(900.0, 560.0)
+        .decorations(false)
+        .visible(false)
+        .shadow(true)
+        .background_color(tauri::window::Color(18, 18, 20, 255));
+    if portable {
+        builder = builder.data_directory(webview_dir);
+    }
+    builder.build()?;
+    Ok(())
+}
+
+#[cfg(all(test, desktop))]
 mod tests {
     use super::portable_root;
     use std::path::Path;

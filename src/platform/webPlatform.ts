@@ -1,8 +1,15 @@
-import { downloadBlob } from './download';
+import { anchorDownload } from './download';
 import type { PlatformService } from './types';
 
 export const webPlatform: PlatformService = {
+  kind: 'web',
   isDesktop: false,
+  canShareFiles: false,
+  shareFile: async () => undefined,
+  canOpenFiles: false,
+  openFile: async () => undefined,
+  onBackButton: async () => () => undefined,
+  exitApp: async () => undefined,
   runtimeInfo: async () => null,
   showMainWindow: async () => undefined,
   minimizeWindow: async () => undefined,
@@ -10,7 +17,7 @@ export const webPlatform: PlatformService = {
   closeWindow: async () => undefined,
   openDataFolder: async () => undefined,
   saveFile: async (name, blob) => {
-    downloadBlob(name, new Blob([blob], { type: 'application/octet-stream' }));
+    anchorDownload(name, new Blob([blob], { type: 'application/octet-stream' }));
   },
   canOpenDocuments: true,
   openDocument: async (blob) => {

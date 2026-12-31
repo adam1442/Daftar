@@ -1,3 +1,4 @@
+import { detectTauriKind } from './kind';
 import type { PlatformService } from './types';
 import { webPlatform } from './webPlatform';
 
@@ -8,5 +9,7 @@ const isTauriRuntime = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in
 // The compile-time flag lets the ordinary PWA build eliminate every native import.
 export const platform: PlatformService =
   typeof __DAFTAR_TAURI__ !== 'undefined' && __DAFTAR_TAURI__ && isTauriRuntime
-    ? (await import('./tauriPlatform')).tauriPlatform
+    ? detectTauriKind(navigator.userAgent) === 'android'
+      ? (await import('./androidPlatform')).createAndroidPlatform()
+      : (await import('./tauriPlatform')).tauriPlatform
     : webPlatform;
