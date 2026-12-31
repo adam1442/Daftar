@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MessageKey } from '@/i18n';
 import { useT } from '@/i18n/useT';
+import { NARROW_QUERY } from '@/app/useBoot';
 import { useUiStore } from '@/store/uiStore';
 import { Button } from '@/ui/Button';
 import { modKey } from '@/ui/platform';
@@ -53,6 +54,8 @@ export function Tour() {
       // ignore: the tour may show once more
     }
     setOpen(false);
+    // The tour opened the drawer; on phones it would now cover the page.
+    if (window.matchMedia?.(NARROW_QUERY).matches) useUiStore.getState().setSidebarOpen(false);
     if (returnTo.current instanceof HTMLElement) returnTo.current.focus();
   };
 

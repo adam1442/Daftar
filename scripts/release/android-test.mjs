@@ -230,6 +230,9 @@ async function deepTest() {
   })()`);
   log(skipped ? 'ok: welcome tour shown and skipped' : 'note: no welcome tour');
   await sleep(800);
+  if (skipped && (await page.evaluate(SIDEBAR_OPEN))) {
+    problems.push('the drawer stays open after the welcome tour');
+  }
   screenshot('02-welcome');
   const width = await page.evaluate(
     `document.querySelector('main').getBoundingClientRect().width + ' / ' + document.documentElement.scrollWidth + ' / ' + innerWidth`,
@@ -318,6 +321,7 @@ async function deepTest() {
     (label.closest('a,button') ?? label).click();
   })()`);
   await page.wait('text kept after restart', kept, 15_000);
+  await page.evaluate(`document.querySelector('button[aria-label="بستن نوار کناری"]')?.click()`);
   await sleep(1500);
   screenshot('08-after-restart');
   log('ok: title and text survive closing and reopening the app');
