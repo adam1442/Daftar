@@ -4,13 +4,7 @@ import type { Release } from '@/core/update/release';
 import type { UpdateErrorCode } from '@/platform/types';
 
 export type UpdatePhase =
-  | 'idle'
-  | 'checking'
-  | 'current'
-  | 'available'
-  | 'downloading'
-  | 'ready'
-  | 'installing';
+  'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'ready' | 'installing';
 
 export interface UpdateState {
   phase: UpdatePhase;

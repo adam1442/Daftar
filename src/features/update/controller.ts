@@ -72,14 +72,16 @@ async function flushAll(): Promise<void> {
   const workspace = useWorkspaceStore.getState();
   await workspace.settled();
   await flushUi();
-  if (Object.keys(useWorkspaceStore.getState().pages).some((id) => workspace.isDirty(id))) {
+  // Failed writes are reported through the store, not thrown by `settled()`.
+  const after = useWorkspaceStore.getState();
+  if (after.saveState === 'error' || Object.keys(after.pages).some((id) => after.isDirty(id))) {
     throw new Error('unsaved');
   }
 }
 
-const errorCode = (error: unknown): UpdateErrorCode => {
+const errorCode = (error: unknown, fallback: UpdateErrorCode): UpdateErrorCode => {
   const text = error instanceof Error ? error.message : String(error);
-  return UPDATE_ERRORS.find((code) => code === text) ?? 'network';
+  return UPDATE_ERRORS.find((code) => code === text) ?? fallback;
 };
 
 async function apply(): Promise<void> {
@@ -95,10 +97,11 @@ async function apply(): Promise<void> {
   try {
     const outcome = await updates.apply();
     // `restarting`: the process is about to exit; stay in "installing".
-    if (outcome !== 'restarting') set({ phase: 'ready', needsPermission: outcome === 'permission' });
+    if (outcome !== 'restarting')
+      set({ phase: 'ready', needsPermission: outcome === 'permission' });
   } catch (error) {
     // The native side keeps nothing usable after a failed apply: offer a fresh download.
-    set({ phase: 'available', error: errorCode(error) });
+    set({ phase: 'available', error: errorCode(error, 'apply') });
   }
 }
 
@@ -120,7 +123,7 @@ export async function installUpdate(): Promise<void> {
       set({ progress: total > 0 ? Math.min(1, received / total) : null });
     });
   } catch (error) {
-    set({ phase: 'available', error: errorCode(error) });
+    set({ phase: 'available', error: errorCode(error, 'network') });
     return;
   }
   await apply();

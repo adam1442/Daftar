@@ -96,6 +96,15 @@ describe('in-app update', () => {
     expect(native.download).not.toHaveBeenCalled();
   });
 
+  it('does not start when the last edit could not be written', async () => {
+    await checkNow(true);
+    useWorkspaceStore.setState({ saveState: 'error' });
+    await installUpdate();
+    useWorkspaceStore.setState({ saveState: 'idle' });
+    expect(useUpdateStore.getState().error).toBe('save');
+    expect(native.download).not.toHaveBeenCalled();
+  });
+
   it('notifies from the automatic check once a day', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const stop = startUpdateChecks();

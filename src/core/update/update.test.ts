@@ -69,9 +69,14 @@ describe('checkForUpdate', () => {
   });
 
   it('maps the other outcomes', async () => {
-    expect(await checkForUpdate('1.2.0', reply(200, payload('v1.2.0')))).toEqual({ kind: 'current' });
+    expect(await checkForUpdate('1.2.0', reply(200, payload('v1.2.0')))).toEqual({
+      kind: 'current',
+    });
     expect(await checkForUpdate('1.0.0', reply(404))).toEqual({ kind: 'current' });
-    expect(await checkForUpdate('1.0.0', reply(403))).toEqual({ kind: 'error', error: 'rateLimit' });
+    expect(await checkForUpdate('1.0.0', reply(403))).toEqual({
+      kind: 'error',
+      error: 'rateLimit',
+    });
     expect(await checkForUpdate('1.0.0', reply(500))).toEqual({ kind: 'error', error: 'server' });
     const down = vi.fn(async () => {
       throw new TypeError('failed to fetch');
@@ -105,7 +110,9 @@ describe('version files', () => {
   it('carry the same version', () => {
     const read = (path: string) => readFileSync(path, 'utf8').replace(/\r/g, '');
     const version = (JSON.parse(read('package.json')) as { version: string }).version;
-    expect((JSON.parse(read('src-tauri/tauri.conf.json')) as { version: string }).version).toBe(version);
+    expect((JSON.parse(read('src-tauri/tauri.conf.json')) as { version: string }).version).toBe(
+      version,
+    );
     expect(read('src-tauri/Cargo.toml')).toContain(`name = "daftar"\nversion = "${version}"`);
     expect(read('src-tauri/Cargo.lock')).toContain(`name = "daftar"\nversion = "${version}"`);
   });
