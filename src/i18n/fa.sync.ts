@@ -41,4 +41,5 @@ export const faSync: Record<keyof typeof enSync, string> = {
   'sync.error.newerSchema': 'ریپو با نسخهٔ جدیدتر دفتر نوشته شده. برنامه را به‌روز کنید.',
   'sync.error.badRepo': 'ریپو را به شکل owner/name وارد کنید. ریپویی که manifest.json دیگری دارد پذیرفته نمی‌شود.',
   'sync.error.server': 'همگام‌سازی ناموفق بود. بعداً دوباره تلاش می‌شود.',
+  'sync.backupSlot': 'پیش از اولین همگام‌سازی',
 };

@@ -40,4 +40,5 @@ export const enSync = {
   'sync.error.newerSchema': 'The repository was written by a newer version of Daftar. Update the app.',
   'sync.error.badRepo': 'Enter a repository as owner/name. A repository holding another manifest.json is not accepted.',
   'sync.error.server': 'Sync failed. It will retry later.',
+  'sync.backupSlot': 'Before first sync',
 } as const;

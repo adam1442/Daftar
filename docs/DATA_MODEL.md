@@ -182,3 +182,9 @@ All files share the `assets` table (no schema change). Documents reference them 
 `fileAttachment { assetId, name, size, mime }`. Deleting a page removes its assets unless a surviving page (content or
 cover) references them; removing a block keeps the blob so undo works. Backups include assets smallest-first up to
 50 MB; when some do not fit, `assetsIncluded` is false and restore keeps the current assets as well.
+
+## Sync (docs/SYNC.md)
+
+No change to the `daftar` schema. One new settings record, `syncEpoch`, identifies the local database; restoring a
+backup removes it so the next sync merges instead of deleting. A second IndexedDB database, `daftar-sync-local`
+(table `kv`), holds the sync configuration (token) and the base state `path -> blob SHA`.

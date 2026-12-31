@@ -10,6 +10,11 @@ A local-first, offline-capable, Notion-style workspace: nested pages, a block ed
 
 Pages and sub-pages, drag & drop, favourites, trash | rich-text editor with slash menu, callouts, toggles, code, tables, images, mentions | databases (11 property types, filters, sorts, grouping, Table/Board/List) | **search & command palette** | **import/export (JSON, Markdown, CSV, Notion)** | **daily backups + restore** | **templates** | covers, icons, page options, focus mode, print/PDF | fa/en UI, Persian digits, Jalali calendar, light/dark/system, accents.
 
+## Sync
+
+Optional two-way sync with your own private GitHub repository (Settings > GitHub sync), see
+[docs/SYNC.md](docs/SYNC.md). No git installation is needed.
+
 ## Shortcuts
 
 | Action                           | Keys                  |

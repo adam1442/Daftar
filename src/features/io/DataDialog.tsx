@@ -8,6 +8,7 @@ import type { Issue } from '@/core/io/bundle';
 import type { ReportItem } from '@/core/io/importer';
 import type { PropType } from '@/core/model/database';
 import { backupRepo, MANUAL_SLOT, PRE_RESTORE_SLOT, type BackupSummary } from '@/core/repo/backupRepo';
+import { PRE_SYNC_SLOT } from '@/core/sync/localStore';
 import { bundleRepo } from '@/core/repo/bundleRepo';
 import type { MessageKey } from '@/i18n';
 import { useFormat, useT } from '@/i18n/useT';
@@ -349,7 +350,9 @@ function BackupSection() {
       ? t('data.backup.kind.manual')
       : b.id === PRE_RESTORE_SLOT
         ? t('data.backup.kind.preRestore')
-        : fmt.dateTime(b.createdAt);
+        : b.id === PRE_SYNC_SLOT
+          ? t('sync.backupSlot')
+          : fmt.dateTime(b.createdAt);
 
   const restore = async (b: BackupSummary): Promise<void> => {
     try {

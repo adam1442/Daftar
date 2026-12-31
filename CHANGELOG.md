@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- GitHub sync: notes, databases, attachments and history in your own private repository, automatic, with
+  conflict copies (docs/SYNC.md).
 - Attach any file (button, slash menu, drag and drop, paste); attachment cards with save, remove and safe preview.
 - Images: full-screen view, download, camera button on touch devices.
 - Fixed: `src/app/` was missing from the repository (ignored by `.gitignore`); the app shell was rebuilt.

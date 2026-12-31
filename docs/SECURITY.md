@@ -1,7 +1,8 @@
 # Security notes
 
-- **No backend, no network**: everything is local. `connect-src 'self'`; there is no telemetry. Diagnostics export is a local file.
-- **CSP** (meta tag in `index.html`): `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`.
+- **No backend**: everything is local and there is no telemetry. The only network destination besides the app itself is
+  `https://api.github.com`, used when the user connects GitHub sync (docs/SYNC.md). Diagnostics export is a local file.
+- **CSP** (meta tag in `index.html`): `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'`.
   `'unsafe-inline'` is needed because the default build is a single inlined file (ADR-0002) and the pre-paint bootstrap is inline. No `eval`/`new Function` anywhere. `worker-src blob:` serves the inlined search worker.
   For a host that serves the multi-file build (`DAFTAR_MULTI_FILE=1`): send the same policy as an HTTP header, hash the bootstrap script (`script-src 'self' 'sha256-<hash of the inline script>'`), keep `style-src 'unsafe-inline'` (Radix/floating-ui set inline positioning styles), and add `frame-ancestors 'none'` (cannot be set from a meta tag).
 - **Pasted HTML** goes through DOMPurify (`transformPastedHTML`, `features/io/sanitizeHtml.ts`) before ProseMirror parses it.
@@ -18,3 +19,12 @@
 - Legacy SVG *image blocks* are shown through a `data:` URL so they cannot be opened with the app's origin.
 - Imported names are stripped of paths, control and bidi-override characters; MIME types are validated.
 - A file dropped outside the editor is ignored, so the window never navigates to it.
+
+## GitHub sync
+
+- The token is kept unencrypted in a separate IndexedDB database (`daftar-sync-local`) on the device. It is not part
+  of exports, backups, raw dumps or the notes repository, is never logged, and is sent only to `api.github.com`.
+  Anyone with access to the device profile can read it: use a fine-grained token limited to one repository.
+- Only private repositories are accepted; privacy is re-checked on every sync.
+- Notes are stored **unencrypted** in the repository: whoever can read the repository can read them.
+- Incoming pages are validated and their URLs sanitised like an import.

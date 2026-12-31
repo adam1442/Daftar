@@ -209,3 +209,8 @@ All of it is feature-flagged in Settings > Features (`tabs`, `history`, `agenda`
 **Writing modes.** Typewriter scrolling adjusts the pane's `scrollTop` instantly (never animated, so reduced-motion safe), dimming is a ProseMirror node decoration (class only) plus CSS, the word goal is a `progressbar` that is _not_ a live region (one polite announcement when reached). Word counting treats ZWNJ as intra-word.
 
 For the desktop wrapper's data path, capability boundary, and intentionally deferred integrations, see `docs/DESKTOP.md` and ADR-0010.
+
+## GitHub sync
+
+`core/sync` (pure TypeScript: serialisation, GitHub client, three-way engine, Dexie adapter, scheduler) <-
+`store/syncStore` (status only) <- `features/sync` (wiring, editor refresh, settings, indicator). See docs/SYNC.md.
