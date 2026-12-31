@@ -89,12 +89,45 @@
 - `check:nested-glass`، `check:glass-contrast` و Playwright به مرورگر نیاز دارند و اجرا نشدند.
 - اعلان‌های یادآوری روی اندروید فقط داخل برنامه‌اند (بدون اعلان سیستمی).
 
-## مرحلهٔ ۴ (آپدیت از داخل برنامه)
+## مرحلهٔ ۴ (آپدیت از داخل برنامه) — تمام شد
 - [x] منطق خالص `src/core/update/` و تست‌ها
 - [x] platform + store + UI و i18n (فارسی/انگلیسی) و بررسی خودکار روزانه
 - [x] Rust: دانلود/بررسی SHA256/جایگزینی پورتابل ویندوز (`src-tauri/src/update/`)
 - [x] اندروید: پلاگین محلی `src-tauri/plugins/tauri-plugin-daftar-update`
 - [x] Cargo.lock و مستندات (`docs/UPDATES.md`)
-- [ ] تست کامل نهایی
+- [x] تست کامل نهایی: typecheck، lint، check:contrast، ۵۵۲ تست و build موفق
 
-**قدم بعدی دقیق:** اجرای typecheck/lint/test/build و بازبینی نهایی.
+**قدم بعدی دقیق:** مرحلهٔ ۴ تمام است؛ مرحلهٔ ۵ (بیلد ویندوز/اندروید و Release) شروع شود.
+
+### برای مرحلهٔ ۵ (ضروری)
+- **نام فایل‌های Release:** `Daftar-X.Y.Z-win-x64-portable.zip`، `Daftar-X.Y.Z-android-universal.apk`، `SHA256SUMS.txt`
+  (`<sha256>  <نام>`). Release منتشرشده باشد (نه draft/pre-release)، تگ `vX.Y.Z`.
+- **workflowهای فعلی با قرارداد نمی‌خوانند:** `build-windows-portable.yml` نام دیگری با SHA کوتاه، فایل `.sha256` جدا و
+  Release از نوع draft می‌سازد؛ `windows-portable.yml` و `ci.yml` روی `main` هستند نه `master`. اصلاح شوند.
+- **zip:** `Daftar.exe` + `portable.flag` (+ README و WebView2 bootstrapper) در ریشه یا داخل یک پوشه. فایل تازه‌ای که
+  برنامه برای اجرا لازم دارد (مثلاً DLL) باید به `APP_FILES` در `update/core.rs` اضافه شود.
+- **نسخه:** `package.json`، `tauri.conf.json`، `Cargo.toml`، `Cargo.lock` با هم (تست `update.test.ts` بررسی می‌کند).
+- **مجوزها:** `REQUEST_INSTALL_PACKAGES` و FileProvider دوم (`…daftar.update.fileprovider`) از manifest پلاگین merge
+  می‌شوند؛ در APK نهایی بررسی شود. کپی دستی لازم نیست. دسکتاپ: `opener:allow-open-url` در `capabilities/main.json`.
+  مراحل `docs/ANDROID.md` (مرحلهٔ ۳) همچنان لازم است.
+- **امضای APK** با کلید ثابت؛ وگرنه آپدیت نصب نمی‌شود.
+- **Cargo.lock:** به‌روز است (`cargo metadata --locked` موفق)، شامل وابستگی‌های مرحلهٔ ۳ و ۴. `ring` برای اندروید به
+  کامپایلر NDK و برای ویندوز به MSVC نیاز دارد. `zip` 9 حداقل Rust 1.89 می‌خواهد.
+- **تست Rust:** `cargo test` در `src-tauri` روی ویندوز اجرا شود.
+- **آزمون واقعی آپدیت** دو Release لازم دارد: نسخهٔ دارای آپدیتر (X) را نصب و سپس X+1 منتشر کنید.
+  نسخه‌های قدیمی بدون آپدیتر باید دستی ارتقا یابند.
+
+### وضعیت تأیید کد نیتیو
+- `update/core.rs`: ۹ تست واقعی `cargo test` و clippy روی لینوکس؛ دانلود و ریدایرکت واقعی از یک Release عمومی گیت‌هاب.
+- `update/mod.rs` و پلاگین Rust: `cargo check` برای `aarch64-linux-android` در یک crate موقت (مسیر دسکتاپ با stub
+  برای single-instance). تارگت ویندوز به‌خاطر کمبود RAM check نشد. `lib.rs` و Kotlin/Gradle **کامپایل نشده‌اند**.
+
+### تصمیم‌ها
+- JS فقط نسخه را به Rust می‌دهد؛ دانلود در دو دستور (download/apply) تا درست پیش از نصب دوباره ذخیره شود.
+- آپدیت داخلی ویندوز فقط با `portable.flag`؛ در غیر این صورت دریافت با مرورگر.
+- HTTP با `ureq` + rustls (کوچک)؛ proxy سیستم ویندوز خوانده نمی‌شود.
+- متن تغییرات فقط متن ساده. تنظیمی برای خاموش کردن بررسی خودکار اضافه نشد.
+
+### مشکلات شناخته‌شده (مرحلهٔ ۴)
+- نصب و اجرای دوباره روی ویندوز/اندروید واقعی و ظاهر رابط (RTL، تم‌ها) آزمایش نشده.
+- اگر نسخهٔ جدید اجرا شود و بعد crash کند، rollback خودکار نیست.
