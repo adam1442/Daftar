@@ -88,3 +88,12 @@
 - `check:size` (بستهٔ چندفایلی) از قبل بالای بودجه بود: ۲۸۷٫۱ در برابر ۲۵۰ کیلوبایت؛ اکنون ۲۸۹.
 - `check:nested-glass`، `check:glass-contrast` و Playwright به مرورگر نیاز دارند و اجرا نشدند.
 - اعلان‌های یادآوری روی اندروید فقط داخل برنامه‌اند (بدون اعلان سیستمی).
+
+## مرحلهٔ ۴ (آپدیت از داخل برنامه)
+- [x] منطق خالص `src/core/update/` و تست‌ها
+- [ ] platform + store + UI و i18n (فارسی/انگلیسی) و بررسی خودکار روزانه
+- [ ] Rust: دانلود/بررسی SHA256/جایگزینی پورتابل ویندوز (`src-tauri/src/update/`)
+- [ ] اندروید: پلاگین محلی `src-tauri/plugins/tauri-plugin-daftar-update`
+- [ ] Cargo.lock و مستندات
+
+**قدم بعدی دقیق:** `src/platform/` و `src/features/update/`.
