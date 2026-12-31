@@ -6,6 +6,7 @@ import type { Asset, ID, Page, Prefs } from '../model/types';
 import { base64ToBytes, bytesToBase64 } from './base64';
 import { ALLOWED_IMAGE_TYPES } from './imageTypes';
 import { sanitizeDoc } from './sanitize';
+import { MAX_ASSET_BYTES, safeMime, sanitizeFileName } from './fileTypes';
 import type { SnapshotFile } from '../versions/types';
 
 export { ALLOWED_IMAGE_TYPES, base64ToBytes, bytesToBase64 };
@@ -273,20 +274,23 @@ export function parseDaftarFile(text: string): ParseResult {
   });
   const assets: Asset[] = [];
   for (const entry of file.assets) {
-    if (!ALLOWED_IMAGE_TYPES.has(entry.type)) {
-      if (issues.length < 8) issues.push({ code: 'unsafeAsset', detail: entry.name });
-      continue;
-    }
+    // Any file type may be attached; safety comes from never rendering unknown types (fileTypes.ts).
+    const type = safeMime(entry.type);
     try {
       const bytes = base64ToBytes(entry.data);
+      // Images are exempt: older Markdown imports could store larger ones and must stay restorable.
+      if (bytes.length > MAX_ASSET_BYTES && !ALLOWED_IMAGE_TYPES.has(type)) {
+        if (issues.length < 8) issues.push({ code: 'unsafeAsset', detail: entry.name });
+        continue;
+      }
       assets.push({
         id: entry.id,
         pageId: entry.pageId,
-        name: entry.name,
-        type: entry.type,
+        name: sanitizeFileName(entry.name),
+        type,
         size: bytes.length,
         createdAt: entry.createdAt,
-        blob: new Blob([bytes], { type: entry.type }),
+        blob: new Blob([bytes], { type }),
       });
     } catch {
       if (issues.length < 8) issues.push({ code: 'invalidAsset', detail: entry.name });

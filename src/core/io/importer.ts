@@ -7,6 +7,7 @@ import type { Asset, ID, Page, PropValue } from '../model/types';
 import { parseLooseNumber } from '../query/text';
 import { normalizeText } from '../search/normalize';
 import { ALLOWED_IMAGE_TYPES, EMPTY_BUNDLE, type Bundle } from './bundle';
+import { MAX_ASSET_BYTES, mimeFromName, sanitizeFileName } from './fileTypes';
 import {
   distinctValues,
   inferColumns,
@@ -33,6 +34,7 @@ export type ReportCode =
   | 'imageMissing'
   | 'imageUnsupported'
   | 'linkUnresolved'
+  | 'fileTooLarge'
   | 'urlRemoved'
   | 'unsupportedFile'
   | 'notionLinksInCsv'
@@ -286,6 +288,7 @@ interface ParseEnv {
   report: ReportItem[];
   file: string;
   resolveImage: (href: string, pageId: ID, alt: string) => DocNode;
+  resolveFile: (href: string, pageId: ID, label: string) => DocNode | null;
   resolvePage: (key: string) => ID | null;
 }
 
@@ -331,6 +334,16 @@ function resolveNode(node: DocNode, pageId: ID, env: ParseEnv): DocNode {
     const alt = typeof node.attrs?.['alt'] === 'string' ? node.attrs['alt'] : '';
     if (/^https?:/i.test(src)) return node;
     return env.resolveImage(safeDecode(src), pageId, alt);
+  }
+  // A paragraph that is nothing but a link to a bundled file is an attachment.
+  const only = node.type === 'paragraph' && node.content?.length === 1 ? node.content[0] : undefined;
+  if (only?.type === 'text') {
+    const mark = only.marks?.find((m) => m.type === 'link');
+    const href = typeof mark?.attrs?.['href'] === 'string' ? mark.attrs['href'] : null;
+    if (href !== null && !ABSOLUTE.test(href) && !href.startsWith('#')) {
+      const attachment = env.resolveFile(safeDecode(href), pageId, only.text ?? '');
+      if (attachment) return attachment;
+    }
   }
   if (node.type === 'text') {
     const link = node.marks?.find((m) => m.type === 'link');
@@ -380,6 +393,8 @@ export function planFileImport(input: readonly VirtualFile[], ctx: ImportContext
 
   const entries = new Map<string, Entry>();
   const images = new Map<string, VirtualFile>();
+  const others = new Map<string, VirtualFile>();
+  const attached = new Set<string>();
   const addEntry = (entry: Entry): void => {
     if (!entries.has(entry.key)) entries.set(entry.key, entry);
   };
@@ -400,10 +415,9 @@ export function planFileImport(input: readonly VirtualFile[], ctx: ImportContext
       addEntry({ key, id: ctx.makeId(), kind: 'csv', file, title: stripNotionId(stem(basename(file.path))) });
     } else if (ext in IMAGE_EXT) {
       images.set(file.path.toLowerCase(), file);
-    } else if (ext === 'svg') {
-      report.push({ code: 'imageUnsupported', detail: file.path });
     } else {
-      report.push({ code: 'unsupportedFile', detail: file.path });
+      // Kept aside: becomes an attachment if a page links to it, otherwise it is reported.
+      others.set(file.path.toLowerCase(), file);
     }
   }
 
@@ -515,6 +529,36 @@ export function planFileImport(input: readonly VirtualFile[], ctx: ImportContext
     return { type: 'image', attrs: { assetId, alt, src: null, caption: '' } };
   };
 
+  const fileResolver = (fileDir: string) => (href: string, pageId: ID, label: string): DocNode | null => {
+    const target = resolvePath(fileDir, href);
+    const key = target?.toLowerCase() ?? '';
+    const file = others.get(key);
+    if (!file || target === null) return null;
+    attached.add(key);
+    if (file.data.length > MAX_ASSET_BYTES) {
+      report.push({ code: 'fileTooLarge', detail: file.path });
+      return null;
+    }
+    const diskName = basename(file.path);
+    const name = sanitizeFileName(label.trim() || diskName);
+    const type = mimeFromName(diskName.replace(/\.file$/i, ''));
+    let assetId = assetByPath.get(key);
+    if (!assetId) {
+      assetId = ctx.makeId();
+      assetByPath.set(key, assetId);
+      assets.push({
+        id: assetId,
+        pageId,
+        name,
+        type,
+        size: file.data.length,
+        createdAt: ctx.now,
+        blob: new Blob([file.data as Uint8Array<ArrayBuffer>], { type }),
+      });
+    }
+    return { type: 'fileAttachment', attrs: { assetId, name, size: file.data.length, mime: type } };
+  };
+
   const contentFor = (entry: Entry): { title: string; content: unknown } => {
     if (!entry.file) return { title: entry.title, content: null };
     const env: ParseEnv = {
@@ -523,6 +567,7 @@ export function planFileImport(input: readonly VirtualFile[], ctx: ImportContext
       report,
       file: entry.file.path,
       resolveImage: imageResolver(dirname(entry.file.path)),
+      resolveFile: fileResolver(dirname(entry.file.path)),
       resolvePage: pageIdByKey,
     };
     const { title, body } = splitTitle(text(entry.file), entry.title);
@@ -585,6 +630,12 @@ export function planFileImport(input: readonly VirtualFile[], ctx: ImportContext
       order: generateNKeysBetween(ctx.rootAfter, null, 1)[0] ?? 'a0',
     };
     finalPages = [wrapper, ...pages.map((p) => (p.parentId === null ? { ...p, parentId: wrapper.id } : p))];
+  }
+
+  for (const [key, file] of others) {
+    if (attached.has(key)) continue;
+    const code = extOf(file.path) === 'svg' ? 'imageUnsupported' : 'unsupportedFile';
+    report.push({ code, detail: file.path });
   }
 
   const bundle: Bundle = finalPages.length === 0 ? EMPTY_BUNDLE : { pages: finalPages, databases, assets };

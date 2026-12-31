@@ -17,12 +17,12 @@ export function extractMentionTargets(doc: unknown): ID[] {
   return [...found];
 }
 
-/** Asset ids referenced by image nodes (used to garbage-collect the `assets` table). */
+/** Asset ids referenced by image and file attachment nodes (used to garbage-collect the `assets` table). */
 export function collectAssetIds(doc: unknown): ID[] {
   const found = new Set<ID>();
   visit(doc, (node) => {
     const id = node.attrs?.['assetId'];
-    if (node.type === 'image' && typeof id === 'string' && id !== '') found.add(id);
+    if ((node.type === 'image' || node.type === 'fileAttachment') && typeof id === 'string' && id !== '') found.add(id);
   });
   return [...found];
 }

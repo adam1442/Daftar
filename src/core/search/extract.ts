@@ -9,6 +9,7 @@ const TEXT_ATTRS: Readonly<Record<string, readonly string[]>> = {
   pageMention: ['label'],
   image: ['alt', 'caption'],
   bookmark: ['title', 'url'],
+  fileAttachment: ['name'],
 };
 
 /** Hard cap: a pasted novel must not make the index (and its JSON snapshot) explode. */

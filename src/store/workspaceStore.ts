@@ -362,13 +362,14 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           titleWriter.cancel(removed);
           contentWriter.cancel(removed);
         }
-        // Images are shared by duplicated pages, so an asset is only dropped when no surviving
+        // Assets are shared by duplicated pages, so an asset is only dropped when no surviving
         // page still references it.
         const gone = new Set(ids);
         const stillUsed = new Set<ID>();
         for (const page of Object.values(get().pages)) {
-          if (!gone.has(page.id))
-            for (const asset of collectAssetIds(page.content)) stillUsed.add(asset);
+          if (gone.has(page.id)) continue;
+          for (const asset of collectAssetIds(page.content)) stillUsed.add(asset);
+          if (page.cover?.startsWith('asset:')) stillUsed.add(page.cover.slice(6));
         }
         useLinkStore.getState().removePages(ids);
         commit([], ids, async () => {

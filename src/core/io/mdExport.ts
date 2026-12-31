@@ -140,6 +140,14 @@ function block(node: DocNode, ctx: MdContext): string {
       const caption = typeof node.attrs?.['caption'] === 'string' && node.attrs['caption'] !== '' ? `\n\n*${escapeText(node.attrs['caption'])}*` : '';
       return url ? `![${escapeText(alt)}](${url.replace(/ /g, '%20')})${caption}` : alt ? escapeText(alt) : '';
     }
+    case 'fileAttachment': {
+      const assetId = typeof node.attrs?.['assetId'] === 'string' ? node.attrs['assetId'] : null;
+      const name = typeof node.attrs?.['name'] === 'string' ? node.attrs['name'] : '';
+      const url = assetId !== null ? ctx.assetPath(assetId) : null;
+      if (!url) return escapeText(name);
+      const target = url.replace(/ /g, '%20').replace(/\(/g, '%28').replace(/\)/g, '%29');
+      return `[${escapeText(name)}](${target})`;
+    }
     case 'bookmark': {
       const url = typeof node.attrs?.['url'] === 'string' ? node.attrs['url'] : '';
       const title = typeof node.attrs?.['title'] === 'string' && node.attrs['title'] !== '' ? node.attrs['title'] : url;
@@ -263,7 +271,11 @@ export function exportPagesToFiles(rootIds: readonly ID[], source: ExportSource)
   const usedAssets = new Set<ID>();
   const assetFileName = (id: ID): string | null => {
     const entry = source.assets.get(id);
-    return entry ? `assets/${id}-${cleanName(entry.asset.name, '_')}` : null;
+    if (!entry) return null;
+    const name = cleanName(entry.asset.name, '_');
+    // An attached .md/.csv must not be mistaken for a page when the archive is imported again.
+    const suffix = /\.(md|markdown|csv)$/i.test(name) ? '.file' : '';
+    return `assets/${id}-${name}${suffix}`;
   };
 
   const relative = (from: string, to: string): string => {

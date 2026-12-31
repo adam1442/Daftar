@@ -1,5 +1,6 @@
 import { isDocNode, type DocNode } from '../editor/docTypes';
 import { normalizeUrl } from '../editor/url';
+import { safeMime, sanitizeFileName } from './fileTypes';
 
 /**
  * Security boundary for content that did not come from our own editor (imports, pasted JSON).
@@ -53,7 +54,14 @@ export function sanitizeDoc(doc: unknown): SanitizeResult {
         if (url === null && attrs['url'] !== '') removed += 1;
         attrs['url'] = url ?? '';
       }
-      next.attrs = attrs;
+      if (node.type === 'fileAttachment') {
+        next.attrs = {
+          assetId: typeof attrs['assetId'] === 'string' ? attrs['assetId'] : null,
+          name: sanitizeFileName(attrs['name']),
+          size: typeof attrs['size'] === 'number' && attrs['size'] >= 0 ? attrs['size'] : 0,
+          mime: safeMime(attrs['mime']),
+        };
+      } else next.attrs = attrs;
     }
     if (node.content) {
       next.content = node.content

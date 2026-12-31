@@ -2,7 +2,7 @@
 /.rustup/
 /.npm/
 node_modules
-App
+/App/
 dist
 dev-dist
 test-results

@@ -4,7 +4,7 @@ import type { BackupRecord, SearchIndexRecord } from '../model/types';
 
 /** Rotating local safety copies. Daily snapshots use the date as id and only the newest `KEEP_DAILY` survive. */
 export const KEEP_DAILY = 5;
-/** Above this many bytes of images a snapshot stores text only (flagged `assetsIncluded: false`). */
+/** Byte budget for attachments in one snapshot; when some do not fit, `assetsIncluded` is false. */
 export const MAX_BACKUP_ASSET_BYTES = 50 * 1024 * 1024;
 export const MANUAL_SLOT = 'manual';
 export const PRE_RESTORE_SLOT = 'pre-restore';
@@ -50,9 +50,13 @@ export function createBackupRepo(db: DaftarDB): BackupRepo {
         const pages = await db.pages.toArray();
         const databases = await db.databases.toArray();
         let assets = await db.assets.toArray();
-        const total = assets.reduce((sum, a) => sum + a.size, 0);
-        const assetsIncluded = total <= MAX_BACKUP_ASSET_BYTES;
-        if (!assetsIncluded) assets = [];
+        // Smallest first, up to the budget: one large attachment must not drop every picture.
+        let total = 0;
+        const all = assets.length;
+        assets = assets
+          .sort((a, b) => a.size - b.size)
+          .filter((a) => (total += a.size) <= MAX_BACKUP_ASSET_BYTES);
+        const assetsIncluded = assets.length === all;
         const snapshots = await db.snapshots.toArray();
         return { id, createdAt: now, pageCount: pages.length, assetsIncluded, pages, databases, assets, snapshots };
       });
