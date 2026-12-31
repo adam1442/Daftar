@@ -126,13 +126,17 @@ export function useMobileBehaviors(): void {
   useEffect(() => {
     const viewport = window.visualViewport;
     if (!viewport) return undefined;
-    const update = (): void => {
+    const measure = (): void => {
       // Pinch zoom also shrinks the visual viewport; only an unzoomed one means "keyboard".
       const inset =
         viewport.scale > 1.05
           ? 0
           : Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
       document.documentElement.style.setProperty('--kb-inset', `${Math.round(inset)}px`);
+    };
+    // Only a size change (keyboard shown/hidden) may move the page; panning must not.
+    const update = (): void => {
+      measure();
       // Keep the caret above the keyboard and the editor toolbar.
       const active = document.activeElement;
       if (active instanceof HTMLElement && active.isContentEditable) {
@@ -143,10 +147,10 @@ export function useMobileBehaviors(): void {
       }
     };
     viewport.addEventListener('resize', update);
-    viewport.addEventListener('scroll', update);
+    viewport.addEventListener('scroll', measure);
     return () => {
       viewport.removeEventListener('resize', update);
-      viewport.removeEventListener('scroll', update);
+      viewport.removeEventListener('scroll', measure);
     };
   }, []);
 

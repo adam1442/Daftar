@@ -151,7 +151,7 @@ html[dir='rtl'] .dc-mobilebar .flip-rtl {
   }
 
   .dc-editor {
-    padding-block-end: calc(var(--mobilebar-h) + var(--kb-inset));
+    padding-block-end: var(--mobilebar-h);
   }
 
   /* Selection tools sit above the bar, away from Android's own copy/paste menu. */
@@ -214,16 +214,15 @@ html[dir='rtl'] .dc-mobilebar .flip-rtl {
 
 /* ---- Phones: less blur (same tint and borders, far cheaper to composite) ---- */
 @media (max-width: 600px), (pointer: coarse) {
-  :root .glass {
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+  /* Only where blur is on at all: "off" (and reduced transparency) stays untouched. */
+  :root[data-glass='full'] .glass,
+  :root[data-glass='full'] .glass[data-lens],
+  :root[data-glass='reduced'] .glass {
+    -webkit-backdrop-filter: blur(8px) saturate(1.3);
+    backdrop-filter: blur(8px) saturate(1.3);
   }
 
-  :root .glass::before {
-    display: none;
-  }
-
-  :root .glass-dim {
+  :root[data-glass='full'] .glass-dim {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

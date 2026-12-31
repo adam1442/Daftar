@@ -4,9 +4,10 @@ use serde::Serialize;
 #[cfg(target_os = "android")]
 mod share;
 
-use std::{fs, path::PathBuf};
-#[cfg(desktop)]
-use std::path::Path;
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 #[cfg(desktop)]
 use tauri_plugin_dialog::DialogExt;
@@ -92,20 +93,25 @@ fn open_data_directory(state: tauri::State<'_, RuntimeState>) -> Result<(), Runt
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+
+    // Single instance must be the first plugin registered.
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.unminimize();
+            let _ = window.show();
+            let _ = window.set_focus();
+        }
+    }));
+
+    let builder = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_opener::init());
 
     #[cfg(desktop)]
     let builder = builder
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.show();
-                let _ = window.set_focus();
-            }
-        }))
         .invoke_handler(tauri::generate_handler![get_runtime_info, open_data_directory])
         .setup(|app| {
             setup_desktop(app)?;

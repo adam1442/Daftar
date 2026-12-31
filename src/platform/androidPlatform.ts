@@ -45,17 +45,16 @@ async function handOver(mode: 'send' | 'view', name: string, blob: Blob): Promis
 
 /** `target="_blank"` does nothing in the Android WebView: send web links to the browser. */
 function routeExternalLinks(): void {
+  // Capture phase: some cells stop propagation.
   document.addEventListener('click', (event) => {
     if (event.defaultPrevented || !(event.target instanceof Element)) return;
     const link = event.target.closest<HTMLAnchorElement>('a[href][target="_blank"]');
     // Links inside the editor keep their tap-to-place-caret behaviour.
-    if (!link || link.closest('[contenteditable="true"] .dc-prose, .dc-prose[contenteditable="true"]')) {
-      return;
-    }
+    if (!link || link.isContentEditable) return;
     if (!/^(https?:|mailto:|tel:)/i.test(link.href)) return;
     event.preventDefault();
     void import('@tauri-apps/plugin-opener').then(({ openUrl }) => openUrl(link.href));
-  });
+  }, true);
 }
 
 export function createAndroidPlatform(): PlatformService {

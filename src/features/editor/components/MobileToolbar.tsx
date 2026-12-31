@@ -53,7 +53,6 @@ export function MobileToolbar({ editor, pageId, onBlockMenu, onLink }: Props) {
       aria-label={label}
       aria-pressed={active || undefined}
       // Keeping focus in the editor keeps the keyboard open.
-      onPointerDown={(event) => event.preventDefault()}
       onMouseDown={(event) => event.preventDefault()}
       onClick={run}
     >
@@ -96,6 +95,7 @@ export function MobileToolbar({ editor, pageId, onBlockMenu, onLink }: Props) {
       {button(t('ed.attach.image'), <ImagePlus aria-hidden="true" />, () => add({ accept: 'image/*' }))}
       {button(t('ed.attach.camera'), <Camera aria-hidden="true" />, () => add({ accept: 'image/*', capture: 'environment' }))}
     </div>,
-    document.body,
+    // Inside a modal (row peek) the page body does not receive pointer events.
+    editor.view.dom.closest<HTMLElement>('[role="dialog"]') ?? document.body,
   );
 }

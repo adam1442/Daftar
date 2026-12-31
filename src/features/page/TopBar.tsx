@@ -33,6 +33,7 @@ export function TopBar({ children }: { children?: ReactNode }) {
         label={t('ed.shortcuts.open')}
         shortcut={`${modKey()}/`}
         className={styles['topAction']}
+        data-kbd-help
         onClick={() => setShortcutsOpen(true)}
       >
         <Keyboard size={16} aria-hidden="true" />

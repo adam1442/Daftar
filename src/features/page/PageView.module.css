@@ -243,3 +243,10 @@ a.crumbLink:hover {
     font-size: var(--text-2xl);
   }
 }
+
+/* Keyboard shortcuts are of no use to fingers, and the bar is crowded. */
+@media (pointer: coarse) {
+  .topBar > [data-kbd-help] {
+    display: none;
+  }
+}
