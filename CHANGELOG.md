@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Development before the first official release
 
 - In-app update (Windows portable and Android): version in Settings › About, daily and manual check, release
   notes, download with SHA-256 verification and one-button install (docs/UPDATES.md).

@@ -16,3 +16,9 @@ src-tauri/target
 perf/*.json
 coverage
 .shots/
+release-notes.md
+out/
+src-tauri/gen/
+*.p12
+*.keystore
+*.jks

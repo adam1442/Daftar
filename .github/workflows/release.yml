@@ -1,0 +1,229 @@
+name: انتشار
+run-name: "انتشار ${{ inputs.version }}${{ inputs.dry_run && ' (آزمایشی)' || '' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "نسخهٔ جدید به شکل X.Y.Z"
+        required: true
+        type: string
+      changelog:
+        description: "تغییرات؛ موارد را با | از هم جدا کنید"
+        required: true
+        type: string
+      dry_run:
+        description: "فقط بیلد آزمایشی، بدون انتشار"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  prepare:
+    name: بررسی نسخه و تست‌ها
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: فقط از شاخهٔ master منتشر می‌شود
+        if: ${{ !inputs.dry_run && github.ref != 'refs/heads/master' }}
+        run: exit 1
+      - uses: actions/setup-node@v7
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - name: اعتبارسنجی و ثبت نسخه
+        env:
+          VERSION: ${{ inputs.version }}
+          CHANGELOG: ${{ inputs.changelog }}
+        run: node scripts/release/prepare.mjs
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run check:contrast
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-source
+          if-no-files-found: error
+          path: |
+            package.json
+            package-lock.json
+            src-tauri/tauri.conf.json
+            src-tauri/Cargo.toml
+            src-tauri/Cargo.lock
+            CHANGELOG.md
+            release-notes.md
+
+  windows:
+    name: بیلد ویندوز
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 75
+    env:
+      # Static CRT: the exe runs without the Visual C++ Redistributable.
+      RUSTFLAGS: "-C target-feature=+crt-static"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: release-source, path: . }
+      - uses: actions/setup-node@v7
+        with: { node-version: 20, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: "src-tauri -> target" }
+      - run: npm ci
+      - run: npm run build
+      - name: تست Rust
+        run: cargo test --manifest-path src-tauri/Cargo.toml --locked
+      - run: npx tauri build --no-bundle
+      - name: بستهٔ قابل‌حمل
+        shell: pwsh
+        run: ./scripts/release/package-windows.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: out/*.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  android:
+    name: بیلد اندروید
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      NDK_VERSION: 28.2.13676358
+      BUILD_TOOLS: 36.0.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: release-source, path: . }
+      - uses: actions/setup-node@v7
+        with: { node-version: 20, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - name: Android SDK و NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;$BUILD_TOOLS" "ndk;$NDK_VERSION" >/dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: "src-tauri -> target" }
+      - run: npm ci
+      - run: npx tauri android init --ci
+      - run: node scripts/release/configure-android.mjs
+      - run: npx tauri android build --apk --ci
+      - name: امضای APK با کلید ثابت
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS"
+          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          version=$(node -p "require('./package.json').version")
+          apk="out/Daftar-$version-android-universal.apk"
+          unsigned=$(find src-tauri/gen/android/app/build/outputs/apk -name '*universal*release*.apk')
+          keystore="$RUNNER_TEMP/release.p12"
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+          mkdir -p out
+          "$tools/zipalign" -P 16 -f 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD \
+            --ks-key-alias "$KEY_ALIAS" --v4-signing-enabled false --out "$apk" "$RUNNER_TEMP/aligned.apk"
+      - name: بررسی APK
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          apk=$(ls out/*.apk)
+          "$tools/apksigner" verify --print-certs "$apk" | grep -i 'SHA-256'
+          "$tools/aapt2" dump badging "$apk" > badging.txt
+          grep -E "^package:|sdkVersion|uses-permission|native-code" badging.txt
+          version=$(node -p "require('./package.json').version")
+          IFS=. read -r major minor patch <<< "$version"
+          grep -q "versionCode='$((major * 1000000 + minor * 1000 + patch))'" badging.txt
+          grep -q "versionName='$version'" badging.txt
+          grep -q 'android.permission.REQUEST_INSTALL_PACKAGES' badging.txt
+          ! grep -q 'android.permission.CAMERA' badging.txt
+          "$tools/aapt2" dump xmltree --file AndroidManifest.xml "$apk" > manifest.txt
+          grep -q 'app.daftar.workspace.daftar.update.fileprovider' manifest.txt
+          grep -q '"app.daftar.workspace.fileprovider"' manifest.txt
+          # Kotlin classes that Rust loads by name must survive R8.
+          unzip -o -q "$apk" 'classes*.dex' -d dex
+          grep -a -q 'app/daftar/workspace/SharePlugin' dex/*.dex
+          grep -a -q 'app/daftar/update/UpdatePlugin' dex/*.dex
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: out/*.apk
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    name: انتشار
+    needs: [prepare, windows, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/download-artifact@v8
+        with: { name: release-source, path: . }
+      - uses: actions/download-artifact@v8
+        with: { name: windows, path: "${{ runner.temp }}/assets" }
+      - uses: actions/download-artifact@v8
+        with: { name: android, path: "${{ runner.temp }}/assets" }
+      - name: SHA256SUMS
+        working-directory: ${{ runner.temp }}/assets
+        run: |
+          sha256sum Daftar-*.zip Daftar-*.apk > SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" -eq 2
+          cat SHA256SUMS.txt
+          ls -l
+      - uses: actions/upload-artifact@v7
+        with:
+          name: checksums
+          path: ${{ runner.temp }}/assets/SHA256SUMS.txt
+      - name: کامیت، تگ و Release
+        if: ${{ !inputs.dry_run }}
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          ASSETS: ${{ runner.temp }}/assets
+        run: |
+          set -euo pipefail
+          # The builds used this commit; if master moved meanwhile, stop before changing anything.
+          git fetch origin master
+          if [ "$(git rev-parse origin/master)" != "$GITHUB_SHA" ]; then
+            echo "::error::شاخهٔ master در حین بیلد تغییر کرد؛ workflow را دوباره اجرا کنید."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mv release-notes.md "$RUNNER_TEMP/notes.md"
+          git add package.json package-lock.json src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock CHANGELOG.md
+          git diff --cached --quiet || git commit -m "release: v$VERSION"
+          git tag -a "v$VERSION" -m "Daftar $VERSION"
+          git push --atomic origin HEAD:refs/heads/master "refs/tags/v$VERSION"
+          if ! gh release create "v$VERSION" --verify-tag --latest --title "دفتر $VERSION" \
+              --notes-file "$RUNNER_TEMP/notes.md" "$ASSETS"/Daftar-* "$ASSETS/SHA256SUMS.txt"; then
+            # Remove the half-made release and tag so the same version can be run again.
+            gh release delete "v$VERSION" --yes || true
+            git push origin ":refs/tags/v$VERSION"
+            exit 1
+          fi
