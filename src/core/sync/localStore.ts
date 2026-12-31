@@ -204,10 +204,11 @@ export function createLocalStore(db: DaftarDB, hooks: LocalStoreHooks = {}): Loc
         },
       );
 
+      // The app is refreshed first: while its memory is stale, a user action could write old data back.
+      await hooks.onApplied?.(applied);
       if (applied.pages.length + applied.removedPages.length + applied.databases.length > 0) {
         await createRelationRepo(db).rebuildAll();
       }
-      await hooks.onApplied?.(applied);
       return skipped;
     },
   };

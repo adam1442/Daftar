@@ -5,6 +5,7 @@ import { SyncError } from '@/core/sync/errors';
 import { createGitHubRepo, parseRepoInput } from '@/core/sync/github';
 import { createLocalStore } from '@/core/sync/localStore';
 import { createScheduler, type Scheduler } from '@/core/sync/scheduler';
+import type { LocalStore } from '@/core/sync/types';
 import { useDatabaseStore } from '@/store/databaseStore';
 import { useSyncStore, type SyncViewState } from '@/store/syncStore';
 import { useWorkspaceStore } from '@/store/workspaceStore';
@@ -19,6 +20,13 @@ let scheduler: Scheduler | null = null;
 let generation = 0;
 let inFlight: Promise<unknown> = Promise.resolve();
 const blobCache = new Map<string, Uint8Array>();
+// Kept for the whole session: it caches the hashes of attachments and history entries.
+let localStore: LocalStore | null = null;
+const getLocalStore = (): LocalStore =>
+  (localStore ??= createLocalStore(getDb(), {
+    isBusy: (id) => useWorkspaceStore.getState().isDirty(id),
+    onApplied: refreshApp,
+  }));
 
 function publish(): void {
   useSyncStore.setState({
@@ -54,10 +62,7 @@ async function run(): Promise<void> {
     await useWorkspaceStore.getState().settled();
     return runSync({
       remote: createGitHubRepo({ repo: current.repo, token: current.token, blobCache }),
-      local: createLocalStore(getDb(), {
-        isBusy: (id) => useWorkspaceStore.getState().isDirty(id),
-        onApplied: refreshApp,
-      }),
+      local: getLocalStore(),
       state: configRepo,
       options: { repo: current.repo, copyTitle, discardable: pristineSeedIds },
     });
