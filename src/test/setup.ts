@@ -15,7 +15,7 @@ class ResizeObserverShim {
 }
 globalThis.ResizeObserver ??= ResizeObserverShim;
 
-if (!window.matchMedia) {
+if (typeof window !== 'undefined' && !window.matchMedia) {
   window.matchMedia = (query: string): MediaQueryList => ({
     matches: false,
     media: query,
@@ -28,6 +28,8 @@ if (!window.matchMedia) {
   });
 }
 
+// Some suites (sync) run in the plain node environment, without a DOM.
+if (typeof Element !== 'undefined') {
 Element.prototype.hasPointerCapture ??= () => false;
 Element.prototype.setPointerCapture ??= () => {};
 Element.prototype.releasePointerCapture ??= () => {};
@@ -38,4 +40,5 @@ if (!Range.prototype.getBoundingClientRect) {
   Range.prototype.getBoundingClientRect = () => new DOMRect();
   Range.prototype.getClientRects = () =>
     ({ length: 0, item: () => null, [Symbol.iterator]: function* () {} }) as unknown as DOMRectList;
+}
 }

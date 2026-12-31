@@ -6,6 +6,7 @@ import type { PageLink } from '../model/types';
 import type { SnapshotRecord } from '../versions/types';
 import { createSnapshotService } from '../versions/service';
 import { createSnapshotRepo } from './snapshotRepo';
+import { SETTING_KEYS } from './settingsRepo';
 
 /**
  * Whole-workspace persistence used by import, restore and templates. Every write is ONE Dexie
@@ -66,8 +67,10 @@ export function createBundleRepo(db: DaftarDB): BundleRepo {
     },
     replaceAll: async (bundle) => {
       const encoded = await snapshots.prepare(bundle.snapshots ?? []);
-      await db.transaction('rw', db.pages, db.databases, db.assets, db.links, db.snapshots, async () => {
+      await db.transaction('rw', [db.pages, db.databases, db.assets, db.links, db.snapshots, db.settings], async () => {
         await Promise.all([
+          // A restore must never look like a mass deletion to sync: forget the common history.
+          db.settings.delete(SETTING_KEYS.syncEpoch),
           db.pages.clear(),
           db.databases.clear(),
           db.assets.clear(),

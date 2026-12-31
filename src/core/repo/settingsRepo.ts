@@ -14,6 +14,8 @@ export const SETTING_KEYS = {
   seeded: 'seeded',
   recent: 'recent',
   autosave: 'autosave',
+  /** Local database identity for sync; removed on restore so the next sync merges. */
+  syncEpoch: 'syncEpoch',
 } as const;
 
 export function createSettingsRepo(db: DaftarDB): SettingsRepo {
