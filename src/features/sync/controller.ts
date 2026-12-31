@@ -18,6 +18,7 @@ let scheduler: Scheduler | null = null;
 /** Bumped whenever the configuration changes, so a run that started earlier cannot report over it. */
 let generation = 0;
 let inFlight: Promise<unknown> = Promise.resolve();
+const blobCache = new Map<string, Uint8Array>();
 
 function publish(): void {
   useSyncStore.setState({
@@ -52,7 +53,7 @@ async function run(): Promise<void> {
   const task = exclusively(async () => {
     await useWorkspaceStore.getState().settled();
     return runSync({
-      remote: createGitHubRepo({ repo: current.repo, token: current.token }),
+      remote: createGitHubRepo({ repo: current.repo, token: current.token, blobCache }),
       local: createLocalStore(getDb(), {
         isBusy: (id) => useWorkspaceStore.getState().isDirty(id),
         onApplied: refreshApp,
@@ -64,6 +65,7 @@ async function run(): Promise<void> {
   inFlight = task.catch(() => undefined);
   try {
     const result = await task;
+    blobCache.clear();
     if (mine !== generation) return;
     config = { ...current, lastSyncAt: Date.now() };
     await configRepo.setConfig(config);

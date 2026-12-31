@@ -111,6 +111,7 @@ async function attemptSync({ remote, local, state, options }: SyncDeps): Promise
 
   let treeSha: string | null = null;
   let files: Map<string, string>;
+  let needsManifest = false;
   const unchangedRemote = stored?.head === head && stored.clean && Object.keys(base).length > 0;
   if (unchangedRemote) {
     files = new Map(Object.entries(base));
@@ -120,7 +121,10 @@ async function attemptSync({ remote, local, state, options }: SyncDeps): Promise
     files = tree.files;
     const manifest = files.get(MANIFEST_PATH);
     if (manifest) await checkManifest(remote, manifest);
-    else base = {}; // the repository was recreated or wiped: merge, never delete
+    else {
+      needsManifest = true; // never synced, recreated or wiped: merge, never delete
+      base = {};
+    }
   }
   const isPagePath = (p: string): boolean => parsePath(p)?.kind === 'page';
   // An empty workspace next to a remembered full one means lost data, not a mass deletion.
@@ -206,8 +210,12 @@ async function attemptSync({ remote, local, state, options }: SyncDeps): Promise
         const loserSha = mineWins ? theirs.sha : mine.sha;
         const id = `c${(await gitBlobSha(utf8(`${loser.id}:${loserSha}`))).slice(0, 11)}`;
         const copy = conflictCopy(loser, id, options.copyTitle(loser.title));
-        desired.set(pagePath(id), await textValue(serializePage(copy)));
-        conflicts += 1;
+        const copyPath = pagePath(id);
+        // A repeated run must not overwrite a copy the user may have edited since.
+        if (!entries.has(copyPath) && !remoteSha.has(copyPath)) {
+          desired.set(copyPath, await textValue(serializePage(copy)));
+          conflicts += 1;
+        }
       }
     } else if (kind === 'database') {
       const a = parseJson(await mine.read()) as DatabaseMeta;
@@ -306,8 +314,10 @@ async function attemptSync({ remote, local, state, options }: SyncDeps): Promise
   }
 
   let newHead = head;
-  if (toPush.length > 0) {
-    const changes: TreeChange[] = [];
+  if (toPush.length > 0 || needsManifest) {
+    const changes: TreeChange[] = needsManifest
+      ? [{ path: MANIFEST_PATH, content: { text: manifestText } }]
+      : [];
     for (const { path, value } of toPush) {
       if (value === null) changes.push({ path, content: null });
       else {

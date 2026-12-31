@@ -266,6 +266,22 @@ describe('sync engine', () => {
     expect(texts).toContain('remote edit');
   });
 
+  it('adopts a repository that already has a README, and still propagates deletions', async () => {
+    const gh = createFakeGitHub();
+    await gh.fetch('https://api.github.com/repos/me/notes/contents/README.md', {
+      method: 'PUT',
+      headers: { authorization: `Bearer ${gh.token}` },
+      body: JSON.stringify({ content: btoa('hi'), message: 'init' }),
+    });
+    const a = await device(gh);
+    await a.db.pages.bulkPut([page('p1'), page('p2')]);
+    await a.sync();
+    expect(gh.paths()).toContain('manifest.json');
+    await a.db.pages.delete('p2');
+    await a.sync();
+    expect(gh.paths()).toEqual(['README.md', 'manifest.json', 'pages/p1.json']);
+  });
+
   it('refuses public repositories and reports auth and rate limits', async () => {
     const gh = createFakeGitHub({ private: false });
     const a = await device(gh);

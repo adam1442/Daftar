@@ -45,6 +45,8 @@ export interface GitHubOptions {
   repo: string;
   token: string;
   fetch?: typeof fetch;
+  /** Downloads kept across runs, so a rate-limited first pull resumes instead of starting over. */
+  blobCache?: Map<string, Uint8Array>;
 }
 
 /** Accepts `owner/name`, an https URL or an ssh URL; `null` when it is none of these. */
@@ -68,7 +70,12 @@ interface Reply {
   body: unknown;
 }
 
-export function createGitHubRepo({ repo, token, fetch: fetchImpl }: GitHubOptions): RemoteRepo {
+export function createGitHubRepo({
+  repo,
+  token,
+  fetch: fetchImpl,
+  blobCache,
+}: GitHubOptions): RemoteRepo {
   const doFetch = fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
 
   /** Returns 2xx replies and the statuses listed in `allow`; everything else throws a SyncError. */
@@ -165,8 +172,12 @@ export function createGitHubRepo({ repo, token, fetch: fetchImpl }: GitHubOption
       return { treeSha, files };
     },
     getBlob: async (sha) => {
+      const cached = blobCache?.get(sha);
+      if (cached) return cached;
       const blob = await get<{ content: string }>(`/git/blobs/${sha}`);
-      return base64ToBytes(blob.content.replace(/\s/g, ''));
+      const bytes = base64ToBytes(blob.content.replace(/\s/g, ''));
+      blobCache?.set(sha, bytes);
+      return bytes;
     },
     createCommit: async ({ parent, baseTree, changes, message }) => {
       let tree = baseTree;
