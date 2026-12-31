@@ -91,9 +91,10 @@
 
 ## مرحلهٔ ۴ (آپدیت از داخل برنامه)
 - [x] منطق خالص `src/core/update/` و تست‌ها
-- [ ] platform + store + UI و i18n (فارسی/انگلیسی) و بررسی خودکار روزانه
-- [ ] Rust: دانلود/بررسی SHA256/جایگزینی پورتابل ویندوز (`src-tauri/src/update/`)
-- [ ] اندروید: پلاگین محلی `src-tauri/plugins/tauri-plugin-daftar-update`
-- [ ] Cargo.lock و مستندات
+- [x] platform + store + UI و i18n (فارسی/انگلیسی) و بررسی خودکار روزانه
+- [x] Rust: دانلود/بررسی SHA256/جایگزینی پورتابل ویندوز (`src-tauri/src/update/`)
+- [x] اندروید: پلاگین محلی `src-tauri/plugins/tauri-plugin-daftar-update`
+- [x] Cargo.lock و مستندات (`docs/UPDATES.md`)
+- [ ] تست کامل نهایی
 
-**قدم بعدی دقیق:** `src/platform/` و `src/features/update/`.
+**قدم بعدی دقیق:** اجرای typecheck/lint/test/build و بازبینی نهایی.

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <application>
+        <!-- A subclass with its own authority, so it does not clash with the app's FileProvider. -->
+        <provider
+            android:name="app.daftar.update.UpdateFileProvider"
+            android:authorities="${applicationId}.daftar.update.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/daftar_update_paths" />
+        </provider>
+    </application>
+</manifest>

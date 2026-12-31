@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In-app update (Windows portable and Android): version in Settings › About, daily and manual check, release
+  notes, download with SHA-256 verification and one-button install (docs/UPDATES.md).
 - Android app (Tauri v2 Mobile, same codebase; docs/ANDROID.md): save, open and share attachments, back
   button, immediate save and sync when leaving the app.
 - Phone and tablet layout: swipe drawer, editor toolbar above the keyboard, bottom-sheet menus, full-screen

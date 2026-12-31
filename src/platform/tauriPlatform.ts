@@ -1,3 +1,4 @@
+import { nativeUpdates } from './nativeUpdates';
 import type { PlatformService, RuntimeInfo } from './types';
 import { webPlatform } from './webPlatform';
 
@@ -5,6 +6,7 @@ import { webPlatform } from './webPlatform';
 export const tauriPlatform: PlatformService = {
   kind: 'windows',
   isDesktop: true,
+  updates: nativeUpdates,
   canShareFiles: false,
   shareFile: async () => undefined,
   canOpenFiles: false,

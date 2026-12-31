@@ -24,7 +24,7 @@ npx tauri android build --apk          # universal
 | --- | --- |
 | `android:windowSoftInputMode` روی `MainActivity` در `AndroidManifest.xml` | `adjustResize` (اضافه شود) |
 | `android:configChanges` | مقدار قالب Tauri حفظ شود (چرخش نباید Activity را از نو بسازد) |
-| مجوزها | فقط `android.permission.INTERNET`. **`CAMERA` و مجوز storage اضافه نشود** (دوربین از intent سیستم و ذخیره از SAF است؛ اعلام CAMERA بدون اعطا، دوربین را خراب می‌کند) |
+| مجوزها | `android.permission.INTERNET` (و `REQUEST_INSTALL_PACKAGES` که خودکار از پلاگین آپدیت merge می‌شود؛ `docs/UPDATES.md`). **`CAMERA` و مجوز storage اضافه نشود** (دوربین از intent سیستم و ذخیره از SAF است؛ اعلام CAMERA بدون اعطا، دوربین را خراب می‌کند) |
 | `FileProvider` | قالب Tauri باید provider با authority برابر `${applicationId}.fileprovider` و `res/xml/file_paths.xml` شامل `<cache-path name="..." path="." />` داشته باشد؛ اگر نبود اضافه شود |
 | `android:allowBackup` | `false` (توکن همگام‌سازی در IndexedDB است و نباید به پشتیبان ابری برود) |
 | `usesCleartextTraffic` | `false` در release |

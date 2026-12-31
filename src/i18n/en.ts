@@ -6,6 +6,7 @@ import { enGlass } from './en.glass';
 import { enP6 } from './en.p6';
 import { enP7 } from './en.p7';
 import { enSync } from './en.sync';
+import { enUpdate } from './en.update';
 
 export const en = {
   ...enDb,
@@ -15,6 +16,7 @@ export const en = {
   ...enP6,
   ...enP7,
   ...enSync,
+  ...enUpdate,
   'desktop.appName': 'Daftar',
   'desktop.localWorkspace': 'Local workspace',
   'desktop.minimize': 'Minimize',
@@ -26,7 +28,6 @@ export const en = {
   'desktop.installed': 'Installed mode',
   'desktop.appVersion': 'App version',
   'desktop.webviewVersion': 'WebView2 runtime',
-  'desktop.appVersionValue': 'App version: {value}',
   'desktop.webviewVersionValue': 'WebView2 runtime: {value}',
   'desktop.unknown': 'Not available',
   'desktop.dataFolder': 'Data folder',

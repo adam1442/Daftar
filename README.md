@@ -60,4 +60,4 @@ License: MIT.
 
 ## Android
 
-The same codebase builds as an Android app with Tauri v2 Mobile: see [docs/ANDROID.md](docs/ANDROID.md).
+The same codebase builds as an Android app with Tauri v2 Mobile: see [docs/ANDROID.md](docs/ANDROID.md). In-app updates: [docs/UPDATES.md](docs/UPDATES.md).

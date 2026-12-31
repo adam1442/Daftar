@@ -4,6 +4,7 @@ import type { PlatformService } from './types';
 export const webPlatform: PlatformService = {
   kind: 'web',
   isDesktop: false,
+  updates: null,
   canShareFiles: false,
   shareFile: async () => undefined,
   canOpenFiles: false,

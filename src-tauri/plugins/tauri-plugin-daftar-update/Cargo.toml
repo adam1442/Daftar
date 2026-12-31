@@ -1,0 +1,16 @@
+[package]
+name = "tauri-plugin-daftar-update"
+version = "0.1.0"
+description = "Android: hands a verified APK to the system package installer"
+edition = "2021"
+license = "MIT"
+# Required by the Tauri plugin build script to pass the Android project path to the app build.
+links = "tauri-plugin-daftar-update"
+publish = false
+
+[dependencies]
+tauri = { version = "2" }
+serde = { version = "1", features = ["derive"] }
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

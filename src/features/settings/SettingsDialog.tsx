@@ -21,6 +21,7 @@ import { SegmentedControl } from '@/ui/SegmentedControl';
 import styles from './SettingsDialog.module.css';
 import { platform } from '@/platform';
 import { SyncSettings } from '@/features/sync/SyncSettings';
+import { UpdatePanel } from '@/features/update/UpdatePanel';
 import type { RuntimeInfo } from '@/platform/types';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -45,11 +46,12 @@ export function SettingsDialog() {
   const [persistentStorage, setPersistentStorage] = useState<boolean | null>(null);
 
   useEffect(() => {
-    if (!open || !platform.isDesktop) return;
+    if (!open || platform.kind === 'web') return;
     void platform
       .runtimeInfo()
       .then(setRuntimeInfo)
       .catch(() => setRuntimeInfo(null));
+    if (!platform.isDesktop) return;
     try {
       const stored = localStorage.getItem('daftar.desktop.persist');
       setPersistentStorage(stored === 'granted' ? true : stored === 'denied' ? false : null);
@@ -181,56 +183,56 @@ export function SettingsDialog() {
           ))}
         </section>
         <SyncSettings />
-        {platform.isDesktop ? (
+        {platform.kind !== 'web' ? (
           <section className={styles['features']} aria-labelledby="settings-desktop-title">
             <h3 id="settings-desktop-title" className={styles['featuresTitle']}>
               {t('desktop.about')}
             </h3>
-            <p className={styles['hint']}>{t('desktop.aboutDescription')}</p>
-            <div className={styles['feature']}>
-              <span className={styles['featureText']}>
-                <strong>
-                  {runtimeInfo?.portable ? t('desktop.portable') : t('desktop.installed')}
-                </strong>
-                <span className={styles['hint']}>
-                  {t('desktop.appVersionValue', {
-                    value: runtimeInfo?.version ?? t('desktop.unknown'),
-                  })}
-                </span>
-                <span className={styles['hint']}>
-                  {t('desktop.webviewVersionValue', {
-                    value: runtimeInfo?.webview2Version ?? t('desktop.unknown'),
-                  })}
-                </span>
-                {runtimeInfo?.warning ? (
-                  <span className={styles['hint']} role="status">
-                    {t('desktop.portableFallback')}
+            <UpdatePanel version={runtimeInfo?.version ?? null} />
+            {platform.isDesktop ? (
+              <>
+                <p className={styles['hint']}>{t('desktop.aboutDescription')}</p>
+                <div className={styles['feature']}>
+                  <span className={styles['featureText']}>
+                    <strong>
+                      {runtimeInfo?.portable ? t('desktop.portable') : t('desktop.installed')}
+                    </strong>
+                    <span className={styles['hint']}>
+                      {t('desktop.webviewVersionValue', {
+                        value: runtimeInfo?.webview2Version ?? t('desktop.unknown'),
+                      })}
+                    </span>
+                    {runtimeInfo?.warning ? (
+                      <span className={styles['hint']} role="status">
+                        {t('desktop.portableFallback')}
+                      </span>
+                    ) : null}
+                    <span className={styles['hint']} role="status">
+                      {persistentStorage === true
+                        ? t('desktop.storageGranted')
+                        : persistentStorage === false
+                          ? t('desktop.storageDenied')
+                          : t('desktop.storageTitle')}
+                    </span>
                   </span>
+                </div>
+                {runtimeInfo ? (
+                  <div className={styles['feature']}>
+                    <span className={styles['featureText']}>
+                      <strong>{t('desktop.dataFolder')}</strong>
+                      <span className={styles['hint']} dir="ltr">
+                        {runtimeInfo.dataDir}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void platform.openDataFolder().catch(() => undefined)}
+                    >
+                      {t('desktop.openDataFolder')}
+                    </button>
+                  </div>
                 ) : null}
-                <span className={styles['hint']} role="status">
-                  {persistentStorage === true
-                    ? t('desktop.storageGranted')
-                    : persistentStorage === false
-                      ? t('desktop.storageDenied')
-                      : t('desktop.storageTitle')}
-                </span>
-              </span>
-            </div>
-            {runtimeInfo ? (
-              <div className={styles['feature']}>
-                <span className={styles['featureText']}>
-                  <strong>{t('desktop.dataFolder')}</strong>
-                  <span className={styles['hint']} dir="ltr">
-                    {runtimeInfo.dataDir}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void platform.openDataFolder().catch(() => undefined)}
-                >
-                  {t('desktop.openDataFolder')}
-                </button>
-              </div>
+              </>
             ) : null}
           </section>
         ) : null}

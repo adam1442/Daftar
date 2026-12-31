@@ -28,3 +28,10 @@
 - Only private repositories are accepted; privacy is re-checked on every sync.
 - Notes are stored **unencrypted** in the repository: whoever can read the repository can read them.
 - Incoming pages are validated and their URLs sanitised like an import.
+
+## Self-update (Windows portable, Android)
+- The release check is anonymous (`api.github.com`); no token is sent.
+- Release notes are reduced to plain text before rendering.
+- Native code builds the download URL from a version number only, accepts HTTPS on GitHub hosts only, refuses
+  downgrades, verifies SHA-256 and, on Windows, writes only a fixed list of application files (zip-slip rejected).
+- Trust root is the GitHub release itself: whoever can publish a release can ship code. See docs/UPDATES.md.

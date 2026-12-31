@@ -1,5 +1,6 @@
 import { setDownloadHandler } from './download';
 import { safeFileName } from './kind';
+import { nativeUpdates } from './nativeUpdates';
 import type { PlatformService, RuntimeInfo } from './types';
 
 /** Window event the UI listens to, so that a failed save is never silent. */
@@ -65,6 +66,7 @@ export function createAndroidPlatform(): PlatformService {
   return {
     kind: 'android',
     isDesktop: false,
+    updates: nativeUpdates,
     async runtimeInfo() {
       const { invoke } = await import('@tauri-apps/api/core');
       return invoke<RuntimeInfo>('get_runtime_info');

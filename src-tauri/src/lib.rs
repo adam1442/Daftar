@@ -3,6 +3,7 @@
 use serde::Serialize;
 #[cfg(target_os = "android")]
 mod share;
+mod update;
 
 use std::{
     fs,
@@ -108,20 +109,33 @@ pub fn run() {
     let builder = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_opener::init());
+        .plugin(tauri_plugin_opener::init())
+        .manage(update::UpdateState::default());
 
     #[cfg(desktop)]
     let builder = builder
-        .invoke_handler(tauri::generate_handler![get_runtime_info, open_data_directory])
+        .invoke_handler(tauri::generate_handler![
+            get_runtime_info,
+            open_data_directory,
+            update::update_download,
+            update::update_apply
+        ])
         .setup(|app| {
             setup_desktop(app)?;
+            update::cleanup_after_update();
             Ok(())
         });
 
     #[cfg(target_os = "android")]
     let builder = builder
         .plugin(share::init())
-        .invoke_handler(tauri::generate_handler![get_runtime_info, share::share_file])
+        .plugin(tauri_plugin_daftar_update::init())
+        .invoke_handler(tauri::generate_handler![
+            get_runtime_info,
+            share::share_file,
+            update::update_download,
+            update::update_apply
+        ])
         .setup(|app| {
             setup_mobile(app)?;
             Ok(())
@@ -157,7 +171,10 @@ fn setup_desktop(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>>
         match ensure_writable(&root) {
             Ok(()) => (true, root, None),
             Err(error) => {
-                let user_dir = app.path().app_data_dir().map_err(|path_error| RuntimeError::AppData(path_error.to_string()))?;
+                let user_dir = app
+                    .path()
+                    .app_data_dir()
+                    .map_err(|path_error| RuntimeError::AppData(path_error.to_string()))?;
                 ensure_writable(&user_dir)?;
                 app.dialog().message(format!(
                     "Portable storage could not be used. Daftar will use this user data folder instead.\n\nذخیره‌سازی قابل‌حمل قابل استفاده نبود. دفتر از پوشهٔ دادهٔ معمول کاربر استفاده می‌کند.\n\n{error}"
@@ -169,17 +186,28 @@ fn setup_desktop(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>>
             }
         }
     } else {
-        let user_dir = app.path().app_data_dir().map_err(|error| RuntimeError::AppData(error.to_string()))?;
+        let user_dir = app
+            .path()
+            .app_data_dir()
+            .map_err(|error| RuntimeError::AppData(error.to_string()))?;
         ensure_writable(&user_dir)?;
         (false, user_dir, None)
     };
-    let webview_dir = if portable { data_dir.join("webview") } else { data_dir.clone() };
+    let webview_dir = if portable {
+        data_dir.join("webview")
+    } else {
+        data_dir.clone()
+    };
     if portable {
         for child in ["backups", "logs", "state"] {
             ensure_writable(&data_dir.join(child))?;
         }
     }
-    app.manage(RuntimeState { portable, data_dir, warning });
+    app.manage(RuntimeState {
+        portable,
+        data_dir,
+        warning,
+    });
     let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .title("Daftar")
         // Tauri's native handler would swallow HTML5 file drops into the editor on Windows.
