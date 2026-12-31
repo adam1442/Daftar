@@ -27,7 +27,8 @@
     "tauri:dev": "npx tauri dev",
     "tauri:build": "npx tauri build",
     "tauri:build:portable": "npx tauri build --no-bundle",
-    "tauri:icons": "npx tauri icon branding/icon.svg --output src-tauri/icons"
+    "tauri:icons": "npx tauri icon branding/icon.svg --output src-tauri/icons",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
