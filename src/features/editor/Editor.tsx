@@ -7,7 +7,7 @@ import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
 import { useWorkspaceStore } from '@/store/workspaceStore';
 import { MobileToolbar } from './components/MobileToolbar';
-import { useTouch } from '@/ui/useTouch';
+import { isTouch, useTouch } from '@/ui/useTouch';
 import { AttachBar } from './components/AttachBar';
 import { WordGoal } from './components/WordGoal';
 import { registerLiveEditor } from './liveEditors';
@@ -34,6 +34,17 @@ export interface EditorProps {
   labelledBy: string;
   controlRef: { current: EditorControl | null };
 }
+
+/** Keeps the caret above the keyboard and the mobile toolbar when ProseMirror scrolls to it. */
+const CARET_MARGIN = {
+  top: 64,
+  left: 0,
+  right: 0,
+  get bottom(): number {
+    const inset = parseFloat(document.documentElement.style.getPropertyValue('--kb-inset'));
+    return 72 + (Number.isFinite(inset) ? inset : 0);
+  },
+};
 
 /** Beyond this many top-level blocks, off-screen blocks skip layout/paint (content-visibility). */
 const LARGE_DOC_BLOCKS = 300;
@@ -99,6 +110,7 @@ export default function Editor({ page, labelledBy, controlRef }: EditorProps) {
       content: initialContent(page.content),
       editable: page.archivedAt === null && page.locked !== true,
       editorProps: {
+        ...(isTouch() ? { scrollMargin: CARET_MARGIN, scrollThreshold: CARET_MARGIN } : {}),
         // DOMPurify (docs/SECURITY.md): pasted HTML never reaches ProseMirror with scripts or handlers.
         transformPastedHTML: sanitizePastedHtml,
         attributes: {

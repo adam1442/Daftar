@@ -57,3 +57,7 @@ Rust fmt + locked Cargo metadata: pass
 Not yet verified: Rust compilation/tests (Linux environment lacks WebKitGTK development libraries), Windows no-bundle build, portable isolation on Windows, and native desktop QA. The inherited multi-file initial JS measurement was 265.2 KB gzip, over the 250 KB budget. See HANDOFF.md and docs/DESKTOP.md for the exact Phase 7 implementation boundary and remaining tasks.
 
 License: MIT.
+
+## Android
+
+The same codebase builds as an Android app with Tauri v2 Mobile: see [docs/ANDROID.md](docs/ANDROID.md).

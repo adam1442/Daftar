@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Android app (Tauri v2 Mobile, same codebase; docs/ANDROID.md): save, open and share attachments, back
+  button, immediate save and sync when leaving the app.
+- Phone and tablet layout: swipe drawer, editor toolbar above the keyboard, bottom-sheet menus, full-screen
+  dialogs, 44px touch targets, long-press drag that does not fight scrolling, pinch zoom in the graph.
 - GitHub sync: notes, databases, attachments and history in your own private repository, automatic, with
   conflict copies (docs/SYNC.md).
 - Attach any file (button, slash menu, drag and drop, paste); attachment cards with save, remove and safe preview.
