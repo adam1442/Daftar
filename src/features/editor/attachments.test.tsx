@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { assetRepo } from '@/core/repo/assetRepo';
+import { sanitizePastedHtml } from '@/features/io/sanitizeHtml';
 import { platform } from '@/platform';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
@@ -54,6 +55,15 @@ describe('file attachments in the editor', () => {
     expect(screen.queryByRole('button', { name: 'Preview' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Open' })).toBeNull();
     expect(document.querySelector('iframe, object, embed')).toBeNull();
+  });
+
+  it('keeps a card intact through copy and sanitized paste', async () => {
+    await mount();
+    await insertFiles(editor, [file('a.zip', 'application/zip')], 'p1');
+    const before = editor.getJSON().content?.[0];
+    const html = sanitizePastedHtml(editor.getHTML());
+    editor.commands.setContent(html);
+    expect(editor.getJSON().content?.[0]).toEqual(before);
   });
 
   it('saves through the platform and can be removed', async () => {

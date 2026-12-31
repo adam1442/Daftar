@@ -175,3 +175,10 @@ the key falls back to `Page.order` when absent. Effective key = `orderKeyOf(row,
 - **`Property.reminderMinutes?`** on date columns (minutes before; `0` = at the time; absent = none).
 - **New TipTap nodes** (stored in `Page.content`): `columns`/`column{width}`, `tableOfContents`, `mathInline`/`mathBlock{latex}`, `mermaid{source}`, `dateMention{id,date,time,remind}`; `bookmark` gains `description`.
 - **settings records**: `reminders.fired` (ids), `notifications` (in-app inbox, capped at 100), `capture.inboxId`. **localStorage**: `daftar.tabs`, `daftar.writing`, plus the feature flags (new keys).
+
+## Attachments
+
+All files share the `assets` table (no schema change). Documents reference them from `image { assetId }` and
+`fileAttachment { assetId, name, size, mime }`. Deleting a page removes its assets unless a surviving page (content or
+cover) references them; removing a block keeps the blob so undo works. Backups include assets smallest-first up to
+50 MB; when some do not fit, `assetsIncluded` is false and restore keeps the current assets as well.

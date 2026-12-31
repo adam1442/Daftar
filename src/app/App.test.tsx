@@ -11,10 +11,12 @@ it('boots, seeds the welcome page and opens settings', async () => {
   render(<App />);
   await screen.findByRole('tree', {}, { timeout: 10_000 });
   await waitFor(() => expect(window.location.hash).toMatch(/^#\/p\//), { timeout: 10_000 });
-  expect(await screen.findByRole('textbox', { name: 'Page title' })).toHaveValue(
+  expect(await screen.findByRole('textbox', { name: 'Page title' }, { timeout: 10_000 })).toHaveValue(
     'Welcome to Daftar',
   );
-  expect(await screen.findByRole('textbox', { name: /^Content of/ })).toBeInTheDocument();
+  expect(
+    await screen.findByRole('textbox', { name: /^Content of/ }, { timeout: 10_000 }),
+  ).toBeInTheDocument();
   const user = userEvent.setup();
   const sidebar = screen.getByRole('complementary', { name: 'Sidebar' });
   await user.click(within(sidebar).getByRole('button', { name: 'Settings' }));

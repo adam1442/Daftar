@@ -183,8 +183,8 @@ export default function Editor({ page, labelledBy, controlRef }: EditorProps) {
         onClose={() => setLinkOpen(false)}
       />
       <TableToolbar editor={editor} />
-      <TailClickTarget editor={editor} />
       {!archived && !locked ? <AttachBar editor={editor} pageId={pageId} /> : null}
+      <TailClickTarget editor={editor} />
       {goalOn ? <WordGoal editor={editor} goal={goal} /> : null}
     </div>
   );

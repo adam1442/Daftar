@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Attach any file (button, slash menu, drag and drop, paste); attachment cards with save, remove and safe preview.
+- Images: full-screen view, download, camera button on touch devices.
+- Fixed: `src/app/` was missing from the repository (ignored by `.gitignore`); the app shell was rebuilt.
+
 ## Phase 6B
 - Editor blocks: columns, table of contents, math (KaTeX), Mermaid diagrams, manual bookmarks, date mentions.
 - Tabs, split view, per-tab history, recent-pages switcher, mention hover preview.
