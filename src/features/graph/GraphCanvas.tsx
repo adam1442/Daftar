@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { isTouch } from '@/ui/useTouch';
 import { degreeMap, adjacency, type Graph, type GraphNodeType } from '@/core/graph/graph';
 import { edgesToIndexPairs } from '@/core/graph/layout';
 import type { ID } from '@/core/model/types';
@@ -35,6 +36,12 @@ function drawShape(ctx: CanvasRenderingContext2D, type: GraphNodeType, x: number
   } else ctx.arc(x, y, r, 0, Math.PI * 2);
 }
 
+/** Distance between the two fingers of a pinch. */
+function spread(points: ReadonlyMap<number, { x: number; y: number }>): number {
+  const [a, b] = [...points.values()];
+  return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+}
+
 /**
  * Canvas 2D renderer (ADR-0009: DOM/SVG per node does not hold 60 fps beyond a few hundred nodes;
  * the accessible equivalent is the Connections list, so the canvas is aria-hidden). Pan with drag,
@@ -48,6 +55,8 @@ export function GraphCanvas({ graph, focusId, focusTick, reduced, paused, onOpen
   const view = useRef<View>({ scale: 1, tx: 0, ty: 0 });
   const size = useRef({ w: 300, h: 300, dpr: 1 });
   const hover = useRef<number>(-1);
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef(0);
   const frame = useRef(0);
   const fitted = useRef(false);
   const drag = useRef<{ x: number; y: number; tx: number; ty: number; moved: boolean } | null>(null);
@@ -230,7 +239,7 @@ export function GraphCanvas({ graph, focusId, focusTick, reduced, paused, onOpen
       const dx = (pos[i * 2] ?? 0) * v.scale + v.tx - x;
       const dy = (pos[i * 2 + 1] ?? 0) * v.scale + v.ty - y;
       const d = dx * dx + dy * dy;
-      const r = radiusOf(degree[i] ?? 0) + 5;
+      const r = radiusOf(degree[i] ?? 0) + (isTouch() ? 16 : 5);
       if (d < r * r && d < bestD) {
         best = i;
         bestD = d;
@@ -261,9 +270,35 @@ export function GraphCanvas({ graph, focusId, focusTick, reduced, paused, onOpen
         }}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
+          fingers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+          if (fingers.current.size === 2) {
+            drag.current = null;
+            pinch.current = spread(fingers.current);
+            return;
+          }
           drag.current = { x: event.clientX, y: event.clientY, tx: view.current.tx, ty: view.current.ty, moved: false };
         }}
         onPointerMove={(event) => {
+          if (fingers.current.has(event.pointerId)) {
+            fingers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+          }
+          if (fingers.current.size === 2 && pinch.current > 0) {
+            const next = spread(fingers.current);
+            const [a, b] = [...fingers.current.values()];
+            const rect = event.currentTarget.getBoundingClientRect();
+            const v = view.current;
+            const scale = Math.max(0.2, Math.min(6, v.scale * (next / pinch.current)));
+            const px = ((a?.x ?? 0) + (b?.x ?? 0)) / 2 - rect.left;
+            const py = ((a?.y ?? 0) + (b?.y ?? 0)) / 2 - rect.top;
+            view.current = {
+              scale,
+              tx: px - ((px - v.tx) / v.scale) * scale,
+              ty: py - ((py - v.ty) / v.scale) * scale,
+            };
+            pinch.current = next;
+            schedule();
+            return;
+          }
           const d = drag.current;
           if (d) {
             const dx = event.clientX - d.x;
@@ -282,7 +317,12 @@ export function GraphCanvas({ graph, focusId, focusTick, reduced, paused, onOpen
             schedule();
           }
         }}
+        onPointerCancel={(event) => {
+          fingers.current.delete(event.pointerId);
+          drag.current = null;
+        }}
         onPointerUp={(event) => {
+          fingers.current.delete(event.pointerId);
           const d = drag.current;
           drag.current = null;
           if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);

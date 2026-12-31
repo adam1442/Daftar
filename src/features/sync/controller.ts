@@ -98,8 +98,9 @@ export function startSync(): () => void {
   });
   const onOnline = (): void => own.poke();
   const onVisibility = (): void => {
-    // Going to the background: push what is waiting. Coming back: fetch what others pushed.
-    if (document.visibilityState === 'visible' || own.hasPendingChange()) own.poke();
+    // Going to the background: push right away (the run first flushes pending edits, and the OS may
+    // suspend the app later). Coming back: fetch what others pushed.
+    own.poke();
   };
   window.addEventListener('online', onOnline);
   document.addEventListener('visibilitychange', onVisibility);

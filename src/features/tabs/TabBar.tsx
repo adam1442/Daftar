@@ -1,7 +1,8 @@
 import {
   closestCenter,
   DndContext,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -98,7 +99,7 @@ export function TabBar() {
   const language = useSettingsStore((s) => s.language);
   const actions = useTabActions();
   const [edge, setEdge] = useState<DOMRect | null>(null);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }));
   const active = T.activeTab(state);
   const rtl = DIRECTION[language] === 'rtl';
   const activeTitle = titleOfPath(T.currentPath(active));

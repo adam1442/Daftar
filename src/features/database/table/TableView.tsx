@@ -3,7 +3,8 @@ import {
   closestCenter,
   DndContext,
   DragOverlay,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   pointerWithin,
   useDraggable,
   useDroppable,
@@ -952,7 +953,7 @@ export function TableView({
   };
 
   // ---- drag & drop (rows and columns share one context; collision is chosen per drag kind)
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }));
   const onDragOver = ({ active: dragged, over }: DragOverEvent): void => {
     if (dragged.data.current?.['type'] !== 'row' || !over || over.data.current?.['type'] !== 'row')
       return setDropTarget(null);

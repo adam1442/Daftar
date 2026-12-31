@@ -6,6 +6,8 @@ import type { Page } from '@/core/model/types';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUiStore } from '@/store/uiStore';
 import { useWorkspaceStore } from '@/store/workspaceStore';
+import { MobileToolbar } from './components/MobileToolbar';
+import { useTouch } from '@/ui/useTouch';
 import { AttachBar } from './components/AttachBar';
 import { WordGoal } from './components/WordGoal';
 import { registerLiveEditor } from './liveEditors';
@@ -78,6 +80,7 @@ export default function Editor({ page, labelledBy, controlRef }: EditorProps) {
     [],
   );
   const pageId = page.id;
+  const touch = useTouch();
   const writingOn = useFeature('writing');
   const typewriter = useWritingStore((s) => s.typewriter) && writingOn;
   const dim = useWritingStore((s) => s.dim) && writingOn;
@@ -183,6 +186,14 @@ export default function Editor({ page, labelledBy, controlRef }: EditorProps) {
         onClose={() => setLinkOpen(false)}
       />
       <TableToolbar editor={editor} />
+      {touch && !archived && !locked ? (
+        <MobileToolbar
+          editor={editor}
+          pageId={pageId}
+          onBlockMenu={() => handleRef.current?.openMenu()}
+          onLink={() => setLinkOpen(true)}
+        />
+      ) : null}
       {!archived && !locked ? <AttachBar editor={editor} pageId={pageId} /> : null}
       <TailClickTarget editor={editor} />
       {goalOn ? <WordGoal editor={editor} goal={goal} /> : null}

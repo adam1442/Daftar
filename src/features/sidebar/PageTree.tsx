@@ -1,7 +1,8 @@
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   pointerWithin,
   useSensor,
   useSensors,
@@ -284,7 +285,7 @@ export function PageTree() {
   };
 
   // ---- Pointer drag & drop ----
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }));
 
   const computeDrop = (event: DragMoveEvent | DragEndEvent): DropTarget | null => {
     const { active, over, activatorEvent, delta } = event;

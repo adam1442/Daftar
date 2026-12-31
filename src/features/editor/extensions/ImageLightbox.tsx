@@ -1,5 +1,5 @@
 import * as Radix from '@radix-ui/react-dialog';
-import { Download, X } from 'lucide-react';
+import { Download, Share2, X } from 'lucide-react';
 import { assetRepo } from '@/core/repo/assetRepo';
 import { useT } from '@/i18n/useT';
 import { platform } from '@/platform';
@@ -29,6 +29,15 @@ export function ImageLightbox({
       useUiStore.getState().pushToast({ key: 'data.exportFailed', tone: 'danger' });
     }
   };
+  const share = async (id: string): Promise<void> => {
+    try {
+      const asset = await assetRepo.get(id);
+      if (!asset) throw new Error('missing');
+      await platform.shareFile(asset.name || 'image', asset.blob);
+    } catch {
+      useUiStore.getState().pushToast({ key: 'ed.file.handOverFailed', tone: 'danger' });
+    }
+  };
   return (
     <Radix.Root open onOpenChange={(open) => !open && onClose()}>
       <Radix.Portal>
@@ -40,6 +49,11 @@ export function ImageLightbox({
             {assetId ? (
               <IconButton label={t('ed.image.download')} onClick={() => void download(assetId)}>
                 <Download size={18} aria-hidden="true" />
+              </IconButton>
+            ) : null}
+            {assetId && platform.canShareFiles ? (
+              <IconButton label={t('ed.file.share')} onClick={() => void share(assetId)}>
+                <Share2 size={18} aria-hidden="true" />
               </IconButton>
             ) : null}
             <Radix.Close asChild>

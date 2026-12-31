@@ -246,3 +246,13 @@
   align-items: center;
   gap: 2px;
 }
+
+.favRow {
+  display: flex;
+  align-items: center;
+}
+
+.favRow > a {
+  flex: 1;
+  min-inline-size: 0;
+}

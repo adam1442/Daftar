@@ -17,10 +17,12 @@ import {
   FileSpreadsheet,
   FileText,
   FileVideo,
+  Share2,
+  SquareArrowOutUpRight,
   Trash2,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { fileKind, previewKind, type FileKind } from '@/core/io/fileTypes';
+import { canOpenExternally, fileKind, previewKind, type FileKind } from '@/core/io/fileTypes';
 import { formatDigits } from '@/core/lib/date';
 import type { Asset } from '@/core/model/types';
 import { assetRepo } from '@/core/repo/assetRepo';
@@ -111,6 +113,14 @@ function AttachmentView({ node, selected, editor, deleteNode }: NodeViewProps) {
     }
   };
 
+  const handOver = async (task: Promise<void>): Promise<void> => {
+    try {
+      await task;
+    } catch {
+      useUiStore.getState().pushToast({ key: 'ed.file.handOverFailed', tone: 'danger' });
+    }
+  };
+
   const togglePreview = (found: Asset): void => {
     setPreviewUrl(
       previewUrl ? null : URL.createObjectURL(new Blob([found.blob], { type: found.type })),
@@ -148,9 +158,30 @@ function AttachmentView({ node, selected, editor, deleteNode }: NodeViewProps) {
               <IconButton
                 label={t('ed.file.open')}
                 size="sm"
-                onClick={() => void platform.openDocument(asset.blob)}
+                onClick={() => void handOver(platform.openDocument(asset.blob))}
               >
                 <ExternalLink size={15} aria-hidden="true" />
+              </IconButton>
+            ) : null}
+            {asset &&
+            preview !== 'pdf' &&
+            platform.canOpenFiles &&
+            canOpenExternally(asset.type, name) ? (
+              <IconButton
+                label={t('ed.file.open')}
+                size="sm"
+                onClick={() => void handOver(platform.openFile(name, asset.blob))}
+              >
+                <SquareArrowOutUpRight size={15} aria-hidden="true" />
+              </IconButton>
+            ) : null}
+            {asset && platform.canShareFiles ? (
+              <IconButton
+                label={t('ed.file.share')}
+                size="sm"
+                onClick={() => void handOver(platform.shareFile(name, asset.blob))}
+              >
+                <Share2 size={15} aria-hidden="true" />
               </IconButton>
             ) : null}
             {asset ? (

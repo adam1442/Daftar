@@ -19,6 +19,7 @@ import { Skeleton } from '@/ui/Skeleton';
 import { AmbientBackdrop } from '@/ui/ambient/AmbientBackdrop';
 import { glassClass } from '@/ui/glass';
 import { DesktopTitlebar } from '@/features/system/DesktopTitlebar';
+import { useMobileBehaviors } from './mobile';
 import styles from './AppShell.module.css';
 
 /** The graph (canvas, worker and list) is only fetched when the panel is first opened. */
@@ -40,6 +41,7 @@ function useEverTrue(value: boolean): boolean {
 /** Three regions: collapsible/resizable sidebar, main content, and (later) a right panel. */
 export function AppShell() {
   const t = useT();
+  useMobileBehaviors();
   const open = useUiStore((s) => s.sidebarOpen);
   const width = useUiStore((s) => s.sidebarWidth);
   const status = useWorkspaceStore((s) => s.status);

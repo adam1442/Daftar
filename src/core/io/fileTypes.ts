@@ -89,3 +89,11 @@ const PREVIEW: Readonly<Record<string, 'audio' | 'video' | 'pdf'>> = {
 export function previewKind(mime: string): 'audio' | 'video' | 'pdf' | null {
   return PREVIEW[mime] ?? null;
 }
+
+/** Types that another app could execute or render as a web page are save/share only. */
+export function canOpenExternally(mime: string, name: string): boolean {
+  return (
+    !/html|svg|xml|javascript|android\.package|x-msdownload/i.test(mime) &&
+    !/\.(html?|xhtml|svg|xml|js|mjs|apk|exe|bat|cmd|msi|sh)$/i.test(name)
+  );
+}

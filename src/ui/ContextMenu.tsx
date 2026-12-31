@@ -4,7 +4,16 @@ import styles from './menu.module.css';
 import { glassClass } from './glass/GlassSurface';
 import { cx } from './cx';
 import { InertApp } from './InertApp';
+import { useTouch } from './useTouch';
 import type { MenuItemProps } from './menuTypes';
+
+/**
+ * On touch screens long-press means "drag", so every context menu has a visible ⋯ button instead.
+ */
+function Trigger(props: Radix.ContextMenuTriggerProps) {
+  const touch = useTouch();
+  return <Radix.Trigger {...props} disabled={touch || props.disabled === true} />;
+}
 
 function Content({ children, label }: { children: ReactNode; label: string }) {
   return (
@@ -45,7 +54,7 @@ function Label({ children }: { children: ReactNode }) {
 
 export const ContextMenu = {
   Root: Radix.Root,
-  Trigger: Radix.Trigger,
+  Trigger,
   Content,
   Item,
   Separator,
