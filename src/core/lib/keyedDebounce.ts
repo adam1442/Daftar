@@ -8,6 +8,7 @@ export interface KeyedDebouncer<V> {
   flush(): Promise<void>;
   cancel(key: string): void;
   pendingCount(): number;
+  has(key: string): boolean;
 }
 
 export function createKeyedDebouncer<V>(
@@ -47,5 +48,6 @@ export function createKeyedDebouncer<V>(
       pending.delete(key);
     },
     pendingCount: () => pending.size,
+    has: (key) => pending.has(key),
   };
 }

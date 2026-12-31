@@ -40,10 +40,10 @@
 ## مرحلهٔ ۲
 - [x] سریال‌سازی (`core/sync/serialize.ts`) و کلاینت GitHub (`core/sync/github.ts`)
 - [x] موتور ادغام سه‌طرفه، آداپتر Dexie، تست با GitHub ساختگی
-- [ ] زمان‌بند و store
+- [x] زمان‌بند، store و `features/sync/controller.ts`
 - [ ] رابط کاربری تنظیمات و نشانگر، i18n، CSP
 - [ ] docs/SYNC.md
 
-**قدم بعدی دقیق:** زمان‌بند `core/sync/scheduler.ts` و `features/sync/controller.ts`.
+**قدم بعدی دقیق:** رابط کاربری `features/sync/{SyncSettings,SyncIndicator}.tsx`، CSP و docs/SYNC.md.
 
 تصمیم: توکن و وضعیت همگام‌سازی در پایگاه IndexedDB جدا (`daftar-sync-local`) می‌مانند تا در هیچ export/پشتیبان نباشند.

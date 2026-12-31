@@ -25,9 +25,8 @@ export function worthKeeping(loser: Page, winner: Page): boolean {
 }
 
 export function conflictCopy(loser: Page, id: ID, title: string): Page {
-  const { locked: _locked, ...rest } = loser;
-  return {
-    ...rest,
+  const copy: Page = {
+    ...loser,
     id,
     title,
     // A database page without its schema would be broken: keep the copy as an ordinary page.
@@ -35,6 +34,8 @@ export function conflictCopy(loser: Page, id: ID, title: string): Page {
     isFavorite: false,
     createdAt: loser.updatedAt,
   };
+  delete copy.locked;
+  return copy;
 }
 
 /** Three-way merge of a list of items with ids; `mine` wins when both sides changed the same item. */

@@ -75,6 +75,8 @@ interface WorkspaceState {
   toggleFavorite: (id: ID) => void;
   /** Resolves once the debounced title writes and all in-flight persistence have finished. */
   settled: () => Promise<void>;
+  /** True while a typed title or body of the page has not been written yet. */
+  isDirty: (id: ID) => boolean;
 }
 
 const TITLE_DEBOUNCE_MS = 300;
@@ -389,6 +391,8 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         const next = { ...page, isFavorite: !page.isFavorite, updatedAt: Date.now() };
         commit([next], [], () => pageRepo.putMany([next]));
       },
+
+      isDirty: (id) => titleWriter.has(id) || contentWriter.has(id),
 
       settled: async () => {
         await titleWriter.flush();

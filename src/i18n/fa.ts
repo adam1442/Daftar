@@ -5,6 +5,7 @@ import { faP5 } from './fa.p5';
 import { faGlass } from './fa.glass';
 import { faP6 } from './fa.p6';
 import { faP7 } from './fa.p7';
+import { faSync } from './fa.sync';
 
 /** Persian catalogue. The `Record<MessageKey, string>` type makes a missing key a compile error. */
 export const fa: Record<MessageKey, string> = {
@@ -14,6 +15,7 @@ export const fa: Record<MessageKey, string> = {
   ...faGlass,
   ...faP6,
   ...faP7,
+  ...faSync,
   'desktop.appName': 'دفتر',
   'desktop.localWorkspace': 'فضای کاری محلی',
   'desktop.minimize': 'کمینه‌سازی',

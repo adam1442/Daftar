@@ -5,6 +5,7 @@ import { enP5 } from './en.p5';
 import { enGlass } from './en.glass';
 import { enP6 } from './en.p6';
 import { enP7 } from './en.p7';
+import { enSync } from './en.sync';
 
 export const en = {
   ...enDb,
@@ -13,6 +14,7 @@ export const en = {
   ...enGlass,
   ...enP6,
   ...enP7,
+  ...enSync,
   'desktop.appName': 'Daftar',
   'desktop.localWorkspace': 'Local workspace',
   'desktop.minimize': 'Minimize',
