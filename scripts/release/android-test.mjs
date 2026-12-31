@@ -29,8 +29,12 @@ const screenshot = (name) =>
 const logcat = (name) => {
   const text = adb('logcat', '-d', '-v', 'threadtime');
   save(`${name}-logcat.txt`, text);
-  if (new RegExp(`FATAL EXCEPTION[\\s\\S]{0,400}${PKG}|Fatal signal[^\\n]*daftar`, 'i').test(text)) {
-    problems.push(`${name}: native crash in logcat`);
+  if (
+    new RegExp(`FATAL EXCEPTION[\\s\\S]{0,400}${PKG}|Fatal signal[^\\n]*daftar|ANR in ${PKG}`, 'i').test(
+      text,
+    )
+  ) {
+    problems.push(`${name}: native crash or ANR in logcat`);
   }
 };
 const launch = () => adb('shell', 'am', 'start', '-W', '-n', `${PKG}/.MainActivity`);
@@ -319,6 +323,11 @@ async function deepTest() {
 
 try {
   adb('shell', 'settings', 'put', 'secure', 'stylus_handwriting_enabled', '0');
+  // A slow emulator's own "isn't responding" dialogs (launcher, System UI) would cover the app.
+  // ANRs of the app itself are still caught in logcat.
+  adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
+  adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS');
+  await sleep(15_000); // let the freshly booted device settle
   await releaseSmoke();
   await deepTest();
 } catch (error) {
