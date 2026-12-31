@@ -40,10 +40,10 @@ createRoot(container).render(
 );
 
 // Desktop uses its own immutable bundle; only the browser/PWA build registers a service worker.
-if (!platform.isDesktop) registerSW({ immediate: true });
+if (platform.kind === 'web') registerSW({ immediate: true });
 
 // IndexedDB is still the source of truth; request browser-level persistence as an extra safeguard.
-if (platform.isDesktop && navigator.storage?.persist) {
+if (platform.kind !== 'web' && navigator.storage?.persist) {
   void navigator.storage
     .persist()
     .then((granted) => {

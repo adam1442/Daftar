@@ -1,5 +1,6 @@
 import { Copy, Link2, Lock, MoveHorizontal, Printer, FileDown, type LucideIcon } from 'lucide-react';
 import { useMemo } from 'react';
+import { platform } from '@/platform';
 import { useT } from '@/i18n/useT';
 import type { ID } from '@/core/model/types';
 import { usePageActions } from '@/features/sidebar/usePageActions';
@@ -33,7 +34,10 @@ export function usePageCommands(pageId: ID | null): PageCommand[] {
         icon: FileDown,
         run: () => void import('@/features/io/exporters').then((m) => m.exportPagesMarkdown([page.id])),
       },
-      { id: 'page-print', label: t('act.print'), keywords: 'print pdf', icon: Printer, run: () => window.print() },
+      // The Android WebView cannot print.
+      ...(platform.kind === 'android'
+        ? []
+        : [{ id: 'page-print', label: t('act.print'), keywords: 'print pdf', icon: Printer, run: () => window.print() }]),
     ];
   }, [page, t, actions]);
 }

@@ -854,9 +854,15 @@
     min-inline-size: 0;
   }
 
+  /* Dragging bars is mouse-only, so that swipes scroll. */
+  .calBarMain,
+  .tlBar {
+    touch-action: auto;
+  }
+
   .calHandle,
   .tlHandle {
-    inline-size: 16px;
+    display: none;
   }
 }
 

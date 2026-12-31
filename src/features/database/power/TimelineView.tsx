@@ -177,7 +177,8 @@ export default function TimelineView({ ctrl, onOpenRow, newRequest }: PowerViewP
   };
 
   const onDown = (event: PointerEvent<HTMLElement>, item: { row: Page; span: DaySpan }, mode: 'move' | 'end'): void => {
-    if (event.button !== 0) return;
+    // A finger on a bar scrolls the timeline; a tap opens the row, where the date can be edited.
+    if (event.button !== 0 || event.pointerType === 'touch') return;
     event.currentTarget.setPointerCapture(event.pointerId);
     pointer.current = { id: item.row.id, mode, x: event.clientX, original: item.span, moved: false };
   };
@@ -291,7 +292,8 @@ export default function TimelineView({ ctrl, onOpenRow, newRequest }: PowerViewP
                           setDrag(null);
                         }}
                         onClick={(event) => {
-                          if (event.detail === 0) onOpenRow(item.row.id);
+                          const touch = (event.nativeEvent as { pointerType?: string }).pointerType === 'touch';
+                          if (event.detail === 0 || touch) onOpenRow(item.row.id);
                         }}
                       >
                         <span className={power['tlBarText']} dir="auto">

@@ -16,6 +16,7 @@ import { countWords, extractDocText } from '@/core/search/extract';
 import type { Page } from '@/core/model/types';
 import { usePageActions } from '@/features/sidebar/usePageActions';
 import { useFormat, useT } from '@/i18n/useT';
+import { platform } from '@/platform';
 import { useUiStore } from '@/store/uiStore';
 import { DropdownMenu } from '@/ui/DropdownMenu';
 import { IconButton } from '@/ui/IconButton';
@@ -63,9 +64,12 @@ export function PageOptions({ page }: { page: Page }) {
             {t('opt.exportCsv')}
           </DropdownMenu.Item>
         ) : null}
-        <DropdownMenu.Item icon={<Printer size={15} />} onSelect={() => window.print()}>
-          {t('opt.print')}
-        </DropdownMenu.Item>
+        {/* The Android WebView cannot print. */}
+        {platform.kind !== 'android' ? (
+          <DropdownMenu.Item icon={<Printer size={15} />} onSelect={() => window.print()}>
+            {t('opt.print')}
+          </DropdownMenu.Item>
+        ) : null}
         <DropdownMenu.Separator />
         <DropdownMenu.Item icon={<Focus size={15} />} onSelect={() => useUiStore.getState().setFocusMode(true)}>
           {t('opt.focus')}

@@ -269,7 +269,8 @@ export default function CalendarView({ ctrl, onOpenRow, newRequest }: PowerViewP
     return null;
   };
   const onBarDown = (event: PointerEvent<HTMLElement>, item: Item, mode2: 'move' | 'end'): void => {
-    if (event.button !== 0 || !dateProp) return;
+    // A finger on a bar scrolls the month; a tap opens the row, where the date can be edited.
+    if (event.button !== 0 || !dateProp || event.pointerType === 'touch') return;
     const originDay = dayUnder(event);
     if (!originDay) return;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -442,7 +443,8 @@ export default function CalendarView({ ctrl, onOpenRow, newRequest }: PowerViewP
                             }}
                             onClick={(event) => {
                               // Pointer clicks are handled on pointer-up; this covers assistive tech clicks.
-                              if (event.detail === 0) onOpenRow(seg.id);
+                              const touch = (event.nativeEvent as { pointerType?: string }).pointerType === 'touch';
+                              if (event.detail === 0 || touch) onOpenRow(seg.id);
                             }}
                           >
                             {title}
